@@ -251,6 +251,13 @@ button {
   border-color: var(--flame-tip);
 }
 
+.btn-primary:active:not(:disabled),
+.btn-primary-on-dark:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-secondary-on-dark:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
 .btn-danger-outline {
   background-color: var(--status-danger-bg);
   color: var(--status-danger-ink);

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { gsap } from "gsap";
 import "./HeroWorkbench.css";
 
 const TABS = [
@@ -26,7 +27,52 @@ function formatDate(value) {
 
 function HeroWorkbench({ activeCohort, onNavigate }) {
   const [activeTab, setActiveTab] = useState("intake");
+  const cardRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || shouldReduceMotion) return undefined;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      return undefined;
+    }
+
+    const rotateX = gsap.quickTo(el, "rotateX", {
+      duration: 0.4,
+      ease: "power3.out",
+    });
+    const rotateY = gsap.quickTo(el, "rotateY", {
+      duration: 0.4,
+      ease: "power3.out",
+    });
+
+    const handleMove = (event) => {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = (event.clientX - rect.left) / rect.width - 0.5;
+      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+      rotateY(nx * 6.4);
+      rotateX(-ny * 5.2);
+      el.style.setProperty("--spot-x", `${((nx + 0.5) * 100).toFixed(1)}%`);
+      el.style.setProperty("--spot-y", `${((ny + 0.5) * 100).toFixed(1)}%`);
+      el.dataset.hover = "true";
+    };
+
+    const handleLeave = () => {
+      rotateX(0);
+      rotateY(0);
+      el.dataset.hover = "false";
+    };
+
+    el.addEventListener("pointermove", handleMove);
+    el.addEventListener("pointerleave", handleLeave);
+
+    return () => {
+      el.removeEventListener("pointermove", handleMove);
+      el.removeEventListener("pointerleave", handleLeave);
+      gsap.set(el, { clearProps: "rotateX,rotateY" });
+    };
+  }, [shouldReduceMotion]);
 
   const maxCap = activeCohort?.max_capacity || 50;
   const remaining = activeCohort?.remaining_seats ?? maxCap;
@@ -46,7 +92,12 @@ function HeroWorkbench({ activeCohort, onNavigate }) {
       : "is-open";
 
   return (
-    <div className="hero-workbench" aria-label="Academy workbench preview">
+    <div
+      ref={cardRef}
+      className="hero-workbench"
+      data-hover="false"
+      aria-label="Academy workbench preview"
+    >
       <div className="workbench-header">
         <div className="workbench-tabs" role="tablist" aria-label="Preview views">
           {TABS.map((tab) => {

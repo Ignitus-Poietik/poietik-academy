@@ -1,4 +1,5 @@
 import logo from "../assets/b-logo.png";
+import { scrollToTarget } from "../lib/smoothScroll";
 import "./PublicFooter.css";
 
 const PARENT_SITE_URL =
@@ -14,10 +15,7 @@ function PublicFooter({ onNavigate }) {
       else window.location.href = "/" + hash;
     } else {
       window.history.replaceState({}, "", "/" + hash);
-      const el = document.querySelector(hash);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
+      scrollToTarget(hash);
     }
   };
 

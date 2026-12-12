@@ -1,0 +1,99 @@
+.scroll-rail {
+  position: fixed;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.scroll-rail-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  padding: 4px 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ink-muted);
+}
+
+.scroll-rail-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 0.22s var(--ease-ui),
+    transform 0.22s var(--ease-ui),
+    color 0.22s var(--ease-ui);
+  white-space: nowrap;
+}
+
+.scroll-rail-tick {
+  width: 14px;
+  height: 1.5px;
+  background: var(--line-light-strong);
+  border-radius: 1px;
+  transition:
+    width 0.26s var(--ease-ui),
+    background-color 0.22s var(--ease-ui);
+}
+
+.scroll-rail-item:hover .scroll-rail-label,
+.scroll-rail-item:focus-visible .scroll-rail-label,
+.scroll-rail-item.is-active .scroll-rail-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.scroll-rail-item:hover .scroll-rail-tick {
+  width: 22px;
+  background: var(--ink-navy);
+}
+
+.scroll-rail-item.is-active .scroll-rail-label {
+  color: var(--ink-navy);
+}
+
+.scroll-rail-item.is-active .scroll-rail-tick {
+  width: 28px;
+  background: var(--flame-core);
+}
+
+.scroll-rail.is-on-dark .scroll-rail-item {
+  color: var(--ink-muted-dark);
+}
+
+.scroll-rail.is-on-dark .scroll-rail-tick {
+  background: var(--line-dark-strong);
+}
+
+.scroll-rail.is-on-dark .scroll-rail-item:hover .scroll-rail-tick {
+  background: var(--surface-white);
+}
+
+.scroll-rail.is-on-dark .scroll-rail-item.is-active .scroll-rail-label {
+  color: var(--surface-white);
+}
+
+.scroll-rail.is-on-dark .scroll-rail-item.is-active .scroll-rail-tick {
+  background: var(--flame-tip);
+}
+
+@media (max-width: 1320px) {
+  .scroll-rail {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-rail {
+    display: none;
+  }
+}

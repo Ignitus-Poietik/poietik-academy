@@ -2,6 +2,7 @@
   min-height: 100vh;
   background: var(--surface-white);
   color: var(--ink-navy);
+  overflow-x: clip;
 }
 
 /* Reading Progress Hairline */
@@ -60,6 +61,15 @@
   margin-bottom: 30px;
 }
 
+.hero-workbench-stage {
+  perspective: 1200px;
+  will-change: transform;
+}
+
+.hero-workbench-enter {
+  will-change: transform, opacity, clip-path;
+}
+
 .hero-actions {
   display: flex;
   align-items: center;
@@ -69,9 +79,19 @@
 
 /* Hero 3-Column Architectural Fact Row */
 .hero-facts {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--line-light);
+}
+
+.hero-facts-rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line-light);
+  transform-origin: left center;
 }
 
 .hero-fact {
@@ -241,12 +261,41 @@
 }
 
 .ledger-item {
-  border-bottom: 1px solid var(--line-light);
+  position: relative;
   transition: background-color 0.2s var(--ease-ui);
+}
+
+.ledger-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line-light);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.ledger-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--flame-core);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 0.24s var(--ease-ui);
+  pointer-events: none;
 }
 
 .ledger-item.is-expanded {
   background: var(--surface-paper);
+}
+
+.ledger-item.is-expanded::before {
+  transform: scaleY(1);
 }
 
 .ledger-trigger {
@@ -336,17 +385,27 @@
 }
 
 .standard-column {
+  position: relative;
   padding-top: 22px;
-  border-top: 2px solid var(--line-light-strong);
-  transition: border-color 0.22s var(--ease-ui);
 }
 
-.standard-column:first-child {
-  border-top-color: var(--ink-navy);
+.standard-rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--line-light-strong);
+  transform-origin: left center;
+  transition: background-color 0.22s var(--ease-ui);
 }
 
-.standard-column:hover {
-  border-top-color: var(--flame-core);
+.standard-column:first-child .standard-rule {
+  background: var(--ink-navy);
+}
+
+.standard-column:hover .standard-rule {
+  background: var(--flame-core);
 }
 
 .standard-column h3 {
@@ -469,8 +528,20 @@
   }
 }
 
+.kinetic-velocity-surface {
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reading-progress-track {
     display: none;
+  }
+
+  .hero-workbench-stage,
+  .hero-workbench-enter,
+  .kinetic-velocity-surface {
+    will-change: auto;
+    clip-path: none !important;
+    transform: none !important;
   }
 }

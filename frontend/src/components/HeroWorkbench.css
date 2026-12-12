@@ -1,4 +1,5 @@
 .hero-workbench {
+  position: relative;
   background: var(--surface-white);
   border: 1px solid var(--line-light);
   border-radius: var(--radius-md);
@@ -6,6 +7,27 @@
     0 1px 2px rgba(6, 16, 32, 0.04),
     0 16px 40px -12px rgba(6, 16, 32, 0.08);
   overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hero-workbench::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-ui);
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+    rgba(255, 90, 0, 0.065),
+    transparent 65%
+  );
+}
+
+.hero-workbench[data-hover="true"]::after {
+  opacity: 1;
 }
 
 .workbench-header {
@@ -358,5 +380,15 @@
   .schedule-row {
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-workbench {
+    will-change: auto;
+  }
+
+  .hero-workbench::after {
+    display: none;
   }
 }

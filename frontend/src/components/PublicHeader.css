@@ -9,6 +9,16 @@
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line-light);
+  transition:
+    background-color 0.22s var(--ease-ui),
+    border-color 0.22s var(--ease-ui),
+    box-shadow 0.22s var(--ease-ui);
+}
+
+.public-header.is-scrolled {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom-color: var(--line-light-strong);
+  box-shadow: 0 8px 24px -16px rgba(6, 16, 32, 0.14);
 }
 
 .public-header-inner {

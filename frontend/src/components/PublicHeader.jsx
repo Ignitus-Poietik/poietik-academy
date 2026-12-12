@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MdClose, MdMenu } from "react-icons/md";
 import logo from "../assets/b-logo.png";
+import { scrollToTarget } from "../lib/smoothScroll";
 import "./PublicHeader.css";
 
 const PARENT_SITE_URL =
@@ -8,7 +9,15 @@ const PARENT_SITE_URL =
 
 function PublicHeader({ onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const closeMenu = () => setMenuOpen(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleNavClick = (event, hash) => {
     event.preventDefault();
@@ -17,15 +26,14 @@ function PublicHeader({ onNavigate }) {
       onNavigate("/" + hash);
     } else {
       window.history.replaceState({}, "", "/" + hash);
-      const el = document.querySelector(hash);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
+      scrollToTarget(hash);
     }
   };
 
   return (
-    <header className={`public-header ${menuOpen ? "menu-open" : ""}`}>
+    <header
+      className={`public-header ${scrolled ? "is-scrolled" : ""} ${menuOpen ? "menu-open" : ""}`}
+    >
       <div className="shell public-header-inner">
         <a
           className="public-brand"

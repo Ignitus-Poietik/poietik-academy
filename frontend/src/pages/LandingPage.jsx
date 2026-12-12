@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MdCheck, MdExpandMore } from "react-icons/md";
 import {
   AnimatePresence,
@@ -7,12 +7,28 @@ import {
   useScroll,
   useSpring,
 } from "framer-motion";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PublicHeader from "../components/PublicHeader";
 import PublicFooter from "../components/PublicFooter";
 import HeroWorkbench from "../components/HeroWorkbench";
-import ScrollSection from "../components/ScrollSection";
+import KineticHeading from "../components/KineticHeading";
+import ScrollRail from "../components/ScrollRail";
 import { getPublicCohorts } from "../lib/api";
+import { registerLenis, scrollToTarget } from "../lib/smoothScroll";
 import "./LandingPage.css";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const RAIL_SECTIONS = [
+  { id: "hero", code: "01", label: "Overview" },
+  { id: "tracks", code: "02", label: "Tracks" },
+  { id: "curriculum", code: "03", label: "Syllabus" },
+  { id: "pedagogy", code: "04", label: "Standards" },
+  { id: "cohorts", code: "05", label: "Intake" },
+];
 
 const WHATSAPP_INQUIRY_URL =
   "https://wa.me/233548136155?text=Hello%20Ignitus%20Poietik%2C%20I%20have%20an%20inquiry%20about%20joining%20Poietik%20Academy.";
@@ -78,6 +94,8 @@ const STANDARDS = [
 function LandingPage({ onNavigate }) {
   const [activeCohort, setActiveCohort] = useState(null);
   const [expandedModule, setExpandedModule] = useState(0);
+  const [activeSection, setActiveSection] = useState("hero");
+  const pageRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll();
@@ -89,15 +107,363 @@ function LandingPage({ onNavigate }) {
   const scaleX = shouldReduceMotion ? scrollYProgress : smoothProgress;
 
   useEffect(() => {
-    if (window.location.hash) {
-      const target = document.querySelector(window.location.hash);
-      if (target) {
-        target.scrollIntoView({
-          behavior: shouldReduceMotion ? "auto" : "smooth",
-        });
-      }
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    let lenis = null;
+    let onTick = null;
+    let mounted = true;
+
+    if (!reduceMotion) {
+      lenis = new Lenis({
+        lerp: 0.085,
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+      });
+      registerLenis(lenis);
+      lenis.on("scroll", ScrollTrigger.update);
+      onTick = (time) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(onTick);
+      gsap.ticker.lagSmoothing(0);
     }
-  }, [shouldReduceMotion]);
+
+    const ctx = gsap.context(() => {
+      RAIL_SECTIONS.forEach(({ id }) => {
+        const triggerEl = document.getElementById(id);
+        if (!triggerEl) return;
+        ScrollTrigger.create({
+          trigger: triggerEl,
+          start: "top 48%",
+          end: "bottom 48%",
+          onEnter: () => setActiveSection(id),
+          onEnterBack: () => setActiveSection(id),
+        });
+      });
+
+      if (reduceMotion) return;
+
+      const mm = gsap.matchMedia();
+
+      // 1. Hero Mount Choreography
+      const heroTl = gsap.timeline({ defaults: { ease: "power4.out" } });
+      heroTl
+        .from(".hero-provenance", { y: 14, opacity: 0, duration: 0.6 })
+        .from(
+          "[data-kinetic-heading='mount'] .kinetic-word",
+          {
+            yPercent: 112,
+            opacity: 0,
+            duration: 0.9,
+            stagger: 0.045,
+          },
+          "-=0.4",
+        )
+        .from(".hero-lead", { y: 18, opacity: 0, duration: 0.68 }, "-=0.55")
+        .from(".hero-actions", { y: 14, opacity: 0, duration: 0.58 }, "-=0.48")
+        .fromTo(
+          ".hero-workbench-enter",
+          {
+            y: 28,
+            opacity: 0,
+            clipPath: "inset(8% 0% 0% 0% round 12px)",
+          },
+          {
+            y: 0,
+            opacity: 1,
+            clipPath: "inset(0% 0% 0% 0% round 12px)",
+            duration: 0.85,
+          },
+          "-=0.68",
+        )
+        .from(
+          ".hero-facts-rule",
+          { scaleX: 0, transformOrigin: "left center", duration: 0.75 },
+          "-=0.52",
+        )
+        .from(
+          ".hero-fact",
+          { y: 18, opacity: 0, duration: 0.55, stagger: 0.08 },
+          "-=0.55",
+        );
+
+      // 2. Section Kinetic Headings
+      gsap.utils
+        .toArray("[data-kinetic-heading='scroll']")
+        .forEach((heading) => {
+          const words = heading.querySelectorAll(".kinetic-word");
+          if (!words.length) return;
+          gsap.from(words, {
+            yPercent: 112,
+            opacity: 0,
+            duration: 0.85,
+            ease: "power4.out",
+            stagger: 0.045,
+            scrollTrigger: {
+              trigger: heading,
+              start: "top 86%",
+              once: true,
+            },
+          });
+        });
+
+      // 3. Tracks Curtain & Deliverables Stagger
+      gsap.utils.toArray(".tracks-section .track-panel").forEach((panel) => {
+        const items = panel.querySelectorAll(".track-deliverables li");
+        const panelTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: panel,
+            start: "top 84%",
+            once: true,
+          },
+        });
+        panelTl.fromTo(
+          panel,
+          {
+            y: 44,
+            opacity: 0,
+            clipPath: "inset(12% 0% 0% 0% round 12px)",
+          },
+          {
+            y: 0,
+            opacity: 1,
+            clipPath: "inset(0% 0% 0% 0% round 12px)",
+            duration: 0.85,
+            ease: "power4.out",
+          },
+        );
+        if (items.length) {
+          panelTl.from(
+            items,
+            {
+              y: 12,
+              opacity: 0,
+              duration: 0.45,
+              stagger: 0.055,
+              ease: "power3.out",
+            },
+            "-=0.45",
+          );
+        }
+      });
+
+      // 4. Curriculum Laser Scan
+      gsap.from(".curriculum-ledger .ledger-item", {
+        y: 22,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.065,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".curriculum-ledger",
+          start: "top 82%",
+          once: true,
+        },
+      });
+      gsap.from(".curriculum-ledger .ledger-rule", {
+        scaleX: 0,
+        transformOrigin: "left center",
+        duration: 0.75,
+        stagger: 0.065,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".curriculum-ledger",
+          start: "top 82%",
+          once: true,
+        },
+      });
+
+      // 5. Standards Hairline Draw
+      gsap.from(".standards-grid .standard-rule", {
+        scaleX: 0,
+        transformOrigin: "left center",
+        duration: 0.8,
+        stagger: 0.1,
+        ease: "power4.out",
+        scrollTrigger: {
+          trigger: ".standards-grid",
+          start: "top 82%",
+          once: true,
+        },
+      });
+      gsap.from(".standards-grid .standard-column", {
+        y: 26,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: ".standards-grid",
+          start: "top 82%",
+          once: true,
+        },
+      });
+
+      // 6. Admissions Card Rise
+      gsap.from(".admissions-card", {
+        y: 34,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power4.out",
+        scrollTrigger: {
+          trigger: "#cohorts",
+          start: "top 82%",
+          once: true,
+        },
+      });
+
+      // 7. Desktop-Only Scrubs & Scroll Velocity Physics
+      mm.add("(min-width: 961px)", () => {
+        gsap.to(".hero-copy", {
+          y: -34,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.8,
+          },
+        });
+
+        gsap.to(".hero-workbench-stage", {
+          y: -64,
+          scale: 0.98,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.8,
+          },
+        });
+
+        gsap.fromTo(
+          ".track-navy",
+          { scale: 0.975, y: 18 },
+          {
+            scale: 1,
+            y: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".track-navy",
+              start: "top 90%",
+              end: "top 40%",
+              scrub: 0.8,
+            },
+          },
+        );
+
+        gsap.fromTo(
+          "#cohorts",
+          { clipPath: "inset(0% 3.5% 0% 3.5% round 22px)" },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 0px)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: "#cohorts",
+              start: "top 92%",
+              end: "top 34%",
+              scrub: 0.9,
+            },
+          },
+        );
+
+        let idleTimer = null;
+        const skewSetters = gsap.utils
+          .toArray(".kinetic-velocity-surface")
+          .map((surface) =>
+            gsap.quickTo(surface, "skewY", {
+              duration: 0.45,
+              ease: "power3.out",
+            }),
+          );
+
+        const handleVelocity = ({ velocity }) => {
+          const clamped = gsap.utils.clamp(-1.4, 1.4, velocity * 0.055);
+          skewSetters.forEach((setSkew) => setSkew(clamped));
+          window.clearTimeout(idleTimer);
+          idleTimer = window.setTimeout(() => {
+            skewSetters.forEach((setSkew) => setSkew(0));
+          }, 140);
+        };
+
+        const unsubscribeVelocity = lenis
+          ? lenis.on("scroll", handleVelocity)
+          : null;
+
+        return () => {
+          if (typeof unsubscribeVelocity === "function") {
+            unsubscribeVelocity();
+          } else {
+            lenis?.off?.("scroll", handleVelocity);
+          }
+          window.clearTimeout(idleTimer);
+          gsap.set(".kinetic-velocity-surface", { clearProps: "skewY" });
+        };
+      });
+
+      // 8. Fine-Pointer Magnetic CTAs
+      mm.add("(hover: hover) and (pointer: fine)", () => {
+        const cleanups = [];
+        gsap.utils.toArray("[data-magnetic]").forEach((btn) => {
+          const xTo = gsap.quickTo(btn, "x", {
+            duration: 0.35,
+            ease: "power3.out",
+          });
+          const yTo = gsap.quickTo(btn, "y", {
+            duration: 0.35,
+            ease: "power3.out",
+          });
+
+          const onMove = (event) => {
+            const rect = btn.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
+            const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 12;
+            xTo(gsap.utils.clamp(-6, 6, dx));
+            yTo(gsap.utils.clamp(-6, 6, dy));
+          };
+
+          const onLeave = () => {
+            xTo(0);
+            yTo(0);
+          };
+
+          btn.addEventListener("pointermove", onMove);
+          btn.addEventListener("pointerleave", onLeave);
+          cleanups.push(() => {
+            btn.removeEventListener("pointermove", onMove);
+            btn.removeEventListener("pointerleave", onLeave);
+            gsap.set(btn, { clearProps: "x,y" });
+          });
+        });
+
+        return () => {
+          cleanups.forEach((cleanup) => cleanup());
+        };
+      });
+    }, pageRef);
+
+    document.fonts?.ready.then(() => {
+      if (mounted) ScrollTrigger.refresh();
+    });
+
+    if (window.location.hash) {
+      window.requestAnimationFrame(() => {
+        if (mounted) scrollToTarget(window.location.hash);
+      });
+    }
+
+    return () => {
+      mounted = false;
+      ctx.revert();
+      if (onTick) gsap.ticker.remove(onTick);
+      if (lenis) lenis.destroy();
+      registerLenis(null);
+    };
+  }, []);
 
   useEffect(() => {
     let ignore = false;
@@ -117,16 +483,11 @@ function LandingPage({ onNavigate }) {
   }, []);
 
   const scrollToCurriculum = () => {
-    const target = document.querySelector("#curriculum");
-    if (target) {
-      target.scrollIntoView({
-        behavior: shouldReduceMotion ? "auto" : "smooth",
-      });
-    }
+    scrollToTarget("#curriculum");
   };
 
   return (
-    <div className="public-page">
+    <div ref={pageRef} className="public-page">
       <PublicHeader onNavigate={onNavigate} />
 
       <div className="reading-progress-track" aria-hidden="true">
@@ -135,6 +496,12 @@ function LandingPage({ onNavigate }) {
           style={shouldReduceMotion ? undefined : { scaleX }}
         />
       </div>
+
+      <ScrollRail
+        sections={RAIL_SECTIONS}
+        activeId={activeSection}
+        onSelect={scrollToTarget}
+      />
 
       <main>
         {/* 1. Hero */}
@@ -146,10 +513,14 @@ function LandingPage({ onNavigate }) {
                   <span className="provenance-mark" aria-hidden="true" />
                   Poietik Academy · Live online, instructor-led
                 </p>
-                <h1 className="display-xl">
+                <KineticHeading
+                  as="h1"
+                  className="display-xl"
+                  trigger="mount"
+                >
                   Learn to build interfaces and software that hold up in
                   production.
-                </h1>
+                </KineticHeading>
                 <p className="lead-copy hero-lead">
                   Live, online software engineering cohorts led by practicing
                   professionals at Ignitus Poietik. Write real code, defend your
@@ -160,6 +531,7 @@ function LandingPage({ onNavigate }) {
                   <button
                     className="btn-primary"
                     type="button"
+                    data-magnetic
                     onClick={() => onNavigate("/enroll")}
                   >
                     Apply for admission
@@ -174,13 +546,18 @@ function LandingPage({ onNavigate }) {
                 </div>
               </div>
 
-              <HeroWorkbench
-                activeCohort={activeCohort}
-                onNavigate={onNavigate}
-              />
+              <div className="hero-workbench-stage">
+                <div className="hero-workbench-enter">
+                  <HeroWorkbench
+                    activeCohort={activeCohort}
+                    onNavigate={onNavigate}
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="hero-facts">
+              <span className="hero-facts-rule" aria-hidden="true" />
               <div className="hero-fact">
                 <span className="fact-label">Format</span>
                 <strong>100% online, live instructor-led sessions</strong>
@@ -198,14 +575,14 @@ function LandingPage({ onNavigate }) {
         </section>
 
         {/* 2. Tracks */}
-        <ScrollSection className="section-paper tracks-section" id="tracks">
+        <section className="section-paper tracks-section" id="tracks">
           <div className="shell">
             <div className="tracks-layout">
               <div className="tracks-intro">
                 <p className="kicker-label">Programmes</p>
-                <h2 className="display-lg">
+                <KineticHeading as="h2" className="display-lg">
                   Two tracks. One engineering standard.
-                </h2>
+                </KineticHeading>
                 <p className="lead-copy tracks-intro-copy">
                   Choose the entry point that fits where you are today. Both
                   tracks run live online with weekly shipping and direct code
@@ -213,7 +590,7 @@ function LandingPage({ onNavigate }) {
                 </p>
               </div>
 
-              <div className="track-stack">
+              <div className="track-stack kinetic-velocity-surface">
                 <article className="track-panel track-light">
                   <div className="track-panel-header">
                     <h3 className="display-md">Web Development Foundations</h3>
@@ -239,6 +616,7 @@ function LandingPage({ onNavigate }) {
                   <button
                     className="btn-primary track-cta"
                     type="button"
+                    data-magnetic
                     onClick={() => onNavigate("/enroll?track=foundations")}
                   >
                     Apply for Foundations
@@ -269,6 +647,7 @@ function LandingPage({ onNavigate }) {
                   <button
                     className="btn-primary-on-dark track-cta"
                     type="button"
+                    data-magnetic
                     onClick={() => onNavigate("/enroll?track=fullstack")}
                   >
                     Apply for Full-Stack
@@ -277,15 +656,17 @@ function LandingPage({ onNavigate }) {
               </div>
             </div>
           </div>
-        </ScrollSection>
+        </section>
 
         {/* 3. Interactive WebTech Curriculum */}
-        <ScrollSection className="section-white" id="curriculum">
+        <section className="section-white" id="curriculum">
           <div className="shell">
             <div className="section-heading">
               <div>
                 <p className="kicker-label">WebTech curriculum</p>
-                <h2 className="display-lg">What you practice every week.</h2>
+                <KineticHeading as="h2" className="display-lg">
+                  What you practice every week.
+                </KineticHeading>
               </div>
               <p className="lead-copy">
                 Select any module below to inspect the concrete drills and
@@ -293,7 +674,7 @@ function LandingPage({ onNavigate }) {
               </p>
             </div>
 
-            <div className="curriculum-ledger">
+            <div className="curriculum-ledger kinetic-velocity-surface">
               {CURRICULUM_MODULES.map((mod, idx) => {
                 const isExpanded = expandedModule === idx;
                 return (
@@ -301,6 +682,7 @@ function LandingPage({ onNavigate }) {
                     className={`ledger-item ${isExpanded ? "is-expanded" : ""}`}
                     key={mod.name}
                   >
+                    <span className="ledger-rule" aria-hidden="true" />
                     <button
                       type="button"
                       className="ledger-trigger"
@@ -350,17 +732,17 @@ function LandingPage({ onNavigate }) {
               })}
             </div>
           </div>
-        </ScrollSection>
+        </section>
 
         {/* 4. Standards / How We Teach */}
-        <ScrollSection className="section-paper" id="pedagogy">
+        <section className="section-paper" id="pedagogy">
           <div className="shell">
             <div className="section-heading">
               <div>
                 <p className="kicker-label">How we teach</p>
-                <h2 className="display-lg">
+                <KineticHeading as="h2" className="display-lg">
                   Built around the work tutorials leave out.
-                </h2>
+                </KineticHeading>
               </div>
               <p className="lead-copy">
                 Live online sessions led by practicing professionals,
@@ -368,28 +750,29 @@ function LandingPage({ onNavigate }) {
               </p>
             </div>
 
-            <div className="standards-grid">
+            <div className="standards-grid kinetic-velocity-surface">
               {STANDARDS.map((item) => (
                 <article className="standard-column" key={item.title}>
+                  <span className="standard-rule" aria-hidden="true" />
                   <h3 className="display-md">{item.title}</h3>
                   <p>{item.body}</p>
                 </article>
               ))}
             </div>
           </div>
-        </ScrollSection>
+        </section>
 
         {/* 5. Active Cohort Admissions */}
-        <ScrollSection className="section-dark admissions-band" id="cohorts">
+        <section className="section-dark admissions-band" id="cohorts">
           <div className="shell">
             <div className="admissions-grid">
               <div className="admissions-copy">
                 <p className="kicker-label">
                   {activeCohort ? activeCohort.title : "Cohort 001"}
                 </p>
-                <h2 className="display-lg">
+                <KineticHeading as="h2" className="display-lg">
                   Build software you are proud to put your name on.
-                </h2>
+                </KineticHeading>
                 <p className="lead-copy admissions-lead">
                   Understand a problem. Create a solution. Make an impact. Apply
                   to join the next live, instructor-led online cohort.
@@ -414,6 +797,7 @@ function LandingPage({ onNavigate }) {
                   <button
                     className="btn-primary-on-dark"
                     type="button"
+                    data-magnetic
                     onClick={() => onNavigate("/enroll")}
                   >
                     Apply for admission
@@ -430,7 +814,7 @@ function LandingPage({ onNavigate }) {
               </div>
             </div>
           </div>
-        </ScrollSection>
+        </section>
       </main>
 
       <PublicFooter onNavigate={onNavigate} />
