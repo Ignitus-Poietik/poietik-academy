@@ -78,7 +78,7 @@ function AdminOverview({ onNavigate, currentPath }) {
         <div className="admin-content">
           <div className="admin-page-heading">
             <div>
-              <p className="admin-kicker">ADMIN CONSOLE · EXECUTIVE OVERVIEW</p>
+              <p className="admin-kicker">Executive overview</p>
               <h1>Admissions &amp; Platform Overview</h1>
               <p>
                 Live financial settlement, admissions velocity, cohort intake
@@ -114,11 +114,11 @@ function AdminOverview({ onNavigate, currentPath }) {
             fullstackRevenue={overview.fullstack_revenue}
           />
 
-          <div className="admin-builder-grid" style={{ marginTop: "24px" }}>
+          <div className="admin-builder-grid admin-section-gap">
             <section className="builder-card">
               <div className="card-heading">
                 <div>
-                  <span>COHORT INTAKE STATUS</span>
+                  <span>Cohort intake status</span>
                   <h2>Active Admissions</h2>
                 </div>
                 <button
@@ -130,36 +130,13 @@ function AdminOverview({ onNavigate, currentPath }) {
                 </button>
               </div>
 
-              <div style={{ display: "grid", gap: "12px" }}>
+              <div className="intake-list">
                 {overview.cohorts.length > 0 ? (
                   overview.cohorts.map((c) => (
-                    <div
-                      key={c.id || c.track}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        padding: "16px",
-                        border: "1px solid #e2e8f0",
-                        borderRadius: "8px",
-                        background: "#fbfcfd",
-                      }}
-                    >
+                    <div className="intake-row" key={c.id || c.track}>
                       <div>
-                        <strong
-                          style={{ fontSize: "13px", color: "var(--ink)" }}
-                        >
-                          {c.title}
-                        </strong>
-                        <div
-                          style={{
-                            display: "flex",
-                            gap: "10px",
-                            marginTop: "4px",
-                            fontSize: "11px",
-                            color: "#64748b",
-                          }}
-                        >
+                        <strong className="intake-title">{c.title}</strong>
+                        <div className="intake-meta">
                           <span>{c.track}</span>
                           <span>·</span>
                           <span>GH₵{c.early_bird_fee} Early-Bird</span>
@@ -173,54 +150,16 @@ function AdminOverview({ onNavigate, currentPath }) {
                           </span>
                         </div>
                       </div>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "10px",
-                        }}
-                      >
+                      <div className="intake-badges">
                         {c.is_full && (
-                          <span
-                            style={{
-                              padding: "4px 8px",
-                              borderRadius: "4px",
-                              background: "#fee2e2",
-                              color: "#b91c1c",
-                              fontSize: "10px",
-                              fontWeight: "700",
-                            }}
-                          >
-                            Cap Full
-                          </span>
+                          <span className="badge-danger">Cap Full</span>
                         )}
                         {c.whatsapp_configured ? (
-                          <span
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "4px",
-                              padding: "4px 8px",
-                              borderRadius: "4px",
-                              background: "#dcfce7",
-                              color: "#15803d",
-                              fontSize: "10px",
-                              fontWeight: "700",
-                            }}
-                          >
+                          <span className="badge-success">
                             <SiWhatsapp /> WhatsApp Protected
                           </span>
                         ) : (
-                          <span
-                            style={{
-                              padding: "4px 8px",
-                              borderRadius: "4px",
-                              background: "#fee2e2",
-                              color: "#b91c1c",
-                              fontSize: "10px",
-                              fontWeight: "700",
-                            }}
-                          >
+                          <span className="badge-danger">
                             No WhatsApp Link
                           </span>
                         )}
@@ -233,30 +172,12 @@ function AdminOverview({ onNavigate, currentPath }) {
                     </div>
                   ))
                 ) : (
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "16px",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "8px",
-                      background: "#fbfcfd",
-                    }}
-                  >
+                  <div className="intake-row">
                     <div>
-                      <strong style={{ fontSize: "13px", color: "var(--ink)" }}>
+                      <strong className="intake-title">
                         Cohort 001 — Web Foundations &amp; Full-Stack
                       </strong>
-                      <div
-                        style={{
-                          display: "flex",
-                          gap: "10px",
-                          marginTop: "4px",
-                          fontSize: "11px",
-                          color: "#64748b",
-                        }}
-                      >
+                      <div className="intake-meta">
                         <span>2 Active Tracks</span>
                         <span>·</span>
                         <span>Paystack GHS Enabled</span>
@@ -271,77 +192,35 @@ function AdminOverview({ onNavigate, currentPath }) {
             </section>
 
             <section className="builder-card preview-card">
-              <span className="admin-kicker">
-                COMMERCE &amp; ADMISSIONS GATE
-              </span>
+              <span className="admin-kicker">Commerce &amp; admissions gate</span>
               <h2>Platform Integrations</h2>
 
-              <div style={{ display: "grid", gap: "14px", marginTop: "16px" }}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    padding: "12px",
-                    borderRadius: "6px",
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
-                  }}
-                >
-                  <MdPayment
-                    style={{ fontSize: "20px", color: "var(--orange)" }}
-                  />
-                  <div style={{ fontSize: "11px" }}>
-                    <strong style={{ display: "block", color: "var(--ink)" }}>
-                      Paystack Payment Engine
-                    </strong>
-                    <span style={{ color: "#16a34a", fontWeight: "600" }}>
+              <div className="integrations-list">
+                <div className="integration-item">
+                  <MdPayment className="integration-icon" />
+                  <div className="integration-info">
+                    <strong>Paystack Payment Engine</strong>
+                    <span className="integration-status-ok">
                       ● Live &amp; Secured (MoMo &amp; Cards Enabled)
                     </span>
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    padding: "12px",
-                    borderRadius: "6px",
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
-                  }}
-                >
-                  <SiWhatsapp style={{ fontSize: "20px", color: "#16a34a" }} />
-                  <div style={{ fontSize: "11px" }}>
-                    <strong style={{ display: "block", color: "var(--ink)" }}>
-                      WhatsApp Cohort Group Gate
-                    </strong>
-                    <span style={{ color: "#0284c7", fontWeight: "600" }}>
+                <div className="integration-item">
+                  <SiWhatsapp className="integration-icon integration-icon-success" />
+                  <div className="integration-info">
+                    <strong>WhatsApp Cohort Group Gate</strong>
+                    <span className="integration-status-info">
                       ● Active · Automated for Verified Students
                     </span>
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    padding: "12px",
-                    borderRadius: "6px",
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
-                  }}
-                >
-                  <MdVpnKey
-                    style={{ fontSize: "20px", color: "var(--orange)" }}
-                  />
-                  <div style={{ fontSize: "11px" }}>
-                    <strong style={{ display: "block", color: "var(--ink)" }}>
-                      Staff Session &amp; Security
-                    </strong>
-                    <span style={{ color: "#16a34a", fontWeight: "600" }}>
+                <div className="integration-item">
+                  <MdVpnKey className="integration-icon" />
+                  <div className="integration-info">
+                    <strong>Staff Session &amp; Security</strong>
+                    <span className="integration-status-ok">
                       ● Authenticated Session Active
                     </span>
                   </div>
@@ -350,10 +229,10 @@ function AdminOverview({ onNavigate, currentPath }) {
             </section>
           </div>
 
-          <section className="table-card" style={{ marginTop: "24px" }}>
+          <section className="table-card admin-section-gap">
             <div className="card-heading">
               <div>
-                <span>RECENT ADMISSION ACTIVITY</span>
+                <span>Recent admission activity</span>
                 <h2>Latest Student Registrations</h2>
               </div>
               <button
@@ -369,12 +248,12 @@ function AdminOverview({ onNavigate, currentPath }) {
               <table className="admin-table">
                 <thead>
                   <tr>
-                    <th>Student Name</th>
+                    <th>Student name</th>
                     <th>Track</th>
-                    <th>WhatsApp Number</th>
-                    <th>Amount Paid</th>
+                    <th>WhatsApp number</th>
+                    <th>Amount paid</th>
                     <th>Status</th>
-                    <th>Registration Date</th>
+                    <th>Registration date</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -403,10 +282,7 @@ function AdminOverview({ onNavigate, currentPath }) {
                     ))
                   ) : (
                     <tr>
-                      <td
-                        colSpan={6}
-                        style={{ textAlign: "center", padding: "24px" }}
-                      >
+                      <td colSpan={6} className="admin-table-empty">
                         {loading
                           ? "Loading admission activity..."
                           : "No student registrations recorded yet."}

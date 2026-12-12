@@ -5,7 +5,7 @@ import {
   MdPeople,
   MdSchool,
 } from "react-icons/md";
-import logo from "../assets/b-logo.png";
+import logo from "../assets/logo.png";
 import { adminLogout } from "../lib/api";
 import { toast } from "react-toastify";
 import "./Sidebar.css";
@@ -50,8 +50,8 @@ function Sidebar({ open, onClose, onNavigate, currentPath = "" }) {
         <div className="brand-block">
           <img className="brand-logo" src={logo} alt="Poietik Academy" />
           <div>
-            <strong>POIETIK</strong>
-            <span>ADMIN CONSOLE</span>
+            <strong>Poietik Academy</strong>
+            <span>Admin Console</span>
           </div>
           <button
             className="close-menu"
@@ -95,15 +95,16 @@ function Sidebar({ open, onClose, onNavigate, currentPath = "" }) {
               className="sidebar-logout-btn"
               onClick={handleLogout}
               title="Log out of Admin Console"
+              aria-label="Log out of Admin Console"
             >
               <MdLogout />
             </button>
           </div>
 
           <div className="sidebar-campus-row">
-            <span>Public Campus</span>
+            <span>Public campus</span>
             <a href="/" onClick={(e) => handleNav(e, "/")}>
-              View Site
+              View site
             </a>
           </div>
         </div>

@@ -123,7 +123,7 @@ function AdminStudents({ onNavigate, currentPath }) {
         <div className="admin-content">
           <div className="admin-page-heading">
             <div>
-              <p className="admin-kicker">COHORT REGISTRAR · DIRECTORY</p>
+              <p className="admin-kicker">Cohort registrar · Directory</p>
               <h1>Student Directory &amp; Roster</h1>
               <p>
                 Search, filter, inspect clearance status, and export student

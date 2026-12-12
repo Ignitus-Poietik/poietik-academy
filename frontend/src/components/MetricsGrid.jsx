@@ -20,7 +20,7 @@ function MetricCard({
       <div>
         <span className="metric-label">{label}</span>
         <strong>
-          {value} <small>{detail}</small>
+          {value} {detail ? <small>{detail}</small> : null}
         </strong>
       </div>
       <Icon className="metric-icon" />
@@ -30,13 +30,13 @@ function MetricCard({
 }
 
 function MetricsGrid({
-  totalRevenue = "GH₵21,500.00",
-  totalStudents = 40,
+  totalRevenue = "GH₵0.00",
+  totalStudents = 0,
   maxCap = 50,
-  foundationsCount = 18,
-  foundationsRevenue = "GH₵7,200.00",
-  fullstackCount = 22,
-  fullstackRevenue = "GH₵14,300.00",
+  foundationsCount = 0,
+  foundationsRevenue = "GH₵0.00",
+  fullstackCount = 0,
+  fullstackRevenue = "GH₵0.00",
 }) {
   const capacityPercent = Math.min(
     100,
@@ -53,34 +53,37 @@ function MetricsGrid({
     <section className="metric-grid" aria-label="Cohort metrics">
       <MetricCard
         className="revenue"
-        label="Total Revenue Collected"
+        label="Total revenue collected"
         value={totalRevenue}
         icon={MdAccountBalanceWallet}
       >
         <div className="metric-note">
-          <MdTrendingUp /> +18% vs target{" "}
+          <MdTrendingUp /> Live settlement{" "}
           <span>
             <MdCheckCircle /> Verified
           </span>
         </div>
       </MetricCard>
       <MetricCard
-        label="Total Students Enrolled"
+        label="Total students enrolled"
         value={totalStudents}
-        detail={`/ ${maxCap} Max Cap`}
+        detail={`/ ${maxCap} max cap`}
         icon={MdGroup}
       >
         <div className="progress-row">
           <span>Capacity filled</span>
           <strong>{capacityPercent}%</strong>
         </div>
-        <div className="progress">
-          <span style={{ width: `${capacityPercent}%` }} />
-        </div>
+        <progress
+          className="capacity-progress"
+          max={100}
+          value={capacityPercent}
+          aria-label="Cohort capacity filled"
+        />
       </MetricCard>
       <MetricCard
-        className="track-card foundations"
-        label="Foundations Track"
+        className="metric-track-card foundations"
+        label="Foundations track"
         value={foundationsCount}
         detail="Students"
         icon={MdLayers}
@@ -91,8 +94,8 @@ function MetricsGrid({
         </div>
       </MetricCard>
       <MetricCard
-        className="track-card fullstack"
-        label="Full-Stack Track"
+        className="metric-track-card fullstack"
+        label="Full-Stack track"
         value={fullstackCount}
         detail="Students"
         icon={MdLayers}

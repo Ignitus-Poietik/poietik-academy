@@ -309,7 +309,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
         <div className="admin-content">
           <div className="admin-page-heading">
             <div>
-              <p className="admin-kicker">ADMISSIONS &amp; CURRICULUM</p>
+              <p className="admin-kicker">Admissions &amp; curriculum</p>
               <h1>Manage Cohort Admissions</h1>
               <p>
                 Configure intake schedules, tuition fees, gated WhatsApp links,
@@ -331,7 +331,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
             <section className="builder-card">
               <div className="card-heading">
                 <div>
-                  <span>INTAKE CONFIGURATION</span>
+                  <span>Intake configuration</span>
                   <h2>
                     {form.id ? `Edit ${form.title}` : "New Cohort Intake"}
                   </h2>
@@ -400,27 +400,14 @@ function AdminCohorts({ onNavigate, currentPath }) {
                     <button
                       type="button"
                       onClick={handleEndEarlyBird}
-                      className="outline-button"
-                      style={{
-                        marginTop: "6px",
-                        fontSize: "10px",
-                        padding: "4px 8px",
-                      }}
+                      className="outline-button btn-compact early-bird-btn"
                       title="End early-bird discount and set current fee to standard fee"
                     >
-                      <MdTimerOff /> Early-Bird Period Over? Apply Standard GH₵
-                      {form.base_fee}
+                      <MdTimerOff /> Early-bird over? Apply GH₵{form.base_fee}
                     </button>
                   ) : (
-                    <span
-                      style={{
-                        fontSize: "10px",
-                        color: "#16a34a",
-                        fontWeight: "600",
-                        marginTop: "4px",
-                      }}
-                    >
-                      ● Standard tuition rate active (early-bird period ended)
+                    <span className="early-bird-ended">
+                      ● Standard tuition rate active (early-bird ended)
                     </span>
                   )}
                 </label>
@@ -446,25 +433,14 @@ function AdminCohorts({ onNavigate, currentPath }) {
                 </label>
 
                 <div className="admin-field">
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <span>
-                      <strong>Student Capacity Cap (Seats)</strong>
+                  <div className="capacity-header">
+                    <span className="capacity-header-label">
+                      Student Capacity Cap (Seats)
                     </span>
                     <span
-                      style={{
-                        fontSize: "11px",
-                        color: form.is_full ? "#dc2626" : "#16a34a",
-                        fontWeight: "600",
-                      }}
+                      className={`capacity-badge ${form.is_full ? "is-full" : ""}`}
                     >
-                      {form.enrolled_count || 0} enrolled /{" "}
-                      {form.max_capacity || 50} cap
+                      {form.enrolled_count || 0} / {form.max_capacity || 50} cap
                       {form.is_full
                         ? " (Full)"
                         : ` (${Math.max(0, (form.max_capacity || 50) - (form.enrolled_count || 0))} left)`}
@@ -479,21 +455,13 @@ function AdminCohorts({ onNavigate, currentPath }) {
                     onChange={handleChange}
                     required
                   />
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "6px",
-                      marginTop: "6px",
-                      alignItems: "center",
-                    }}
-                  >
-                    <small style={{ fontSize: "10px", color: "#64748b" }}>
+                  <div className="capacity-quick-row">
+                    <small className="capacity-quick-label">
                       Quick expand:
                     </small>
                     <button
                       type="button"
-                      className="outline-button"
-                      style={{ fontSize: "10px", padding: "2px 7px" }}
+                      className="outline-button btn-compact"
                       onClick={() => handleIncreaseCapacity(5)}
                       title="Increase capacity cap by 5 seats"
                     >
@@ -501,8 +469,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
                     </button>
                     <button
                       type="button"
-                      className="outline-button"
-                      style={{ fontSize: "10px", padding: "2px 7px" }}
+                      className="outline-button btn-compact"
                       onClick={() => handleIncreaseCapacity(10)}
                       title="Increase capacity cap by 10 seats"
                     >
@@ -510,8 +477,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
                     </button>
                     <button
                       type="button"
-                      className="outline-button"
-                      style={{ fontSize: "10px", padding: "2px 7px" }}
+                      className="outline-button btn-compact"
                       onClick={() => handleIncreaseCapacity(25)}
                       title="Increase capacity cap by 25 seats"
                     >
@@ -521,16 +487,10 @@ function AdminCohorts({ onNavigate, currentPath }) {
                 </div>
 
                 <label className="admin-field wide">
-                  <span
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "6px",
-                    }}
-                  >
-                    <SiWhatsapp style={{ color: "#16a34a" }} />
-                    <strong>Cohort WhatsApp Group Invite Link</strong> (Visible
-                    only to students who have paid)
+                  <span className="whatsapp-label-title">
+                    <SiWhatsapp className="whatsapp-icon" />
+                    Cohort WhatsApp Group Invite Link (Visible only to paid
+                    students)
                   </span>
                   <input
                     name="whatsapp_url"
@@ -540,16 +500,15 @@ function AdminCohorts({ onNavigate, currentPath }) {
                     placeholder="https://chat.whatsapp.com/EQCSUbUfF555mJtbhk5uoT"
                     required
                   />
-                  <small style={{ color: "#728391", fontSize: "11px" }}>
-                    🛡️ Security: This link is encrypted and protected. It is
-                    never exposed publicly and is strictly unlocked on the
-                    confirmation page after Paystack tuition payment is
-                    verified.
+                  <small className="whatsapp-security-note">
+                    Security: This link is never exposed publicly and is
+                    strictly unlocked on the confirmation page after Paystack
+                    tuition payment is verified.
                   </small>
                 </label>
               </div>
 
-              <label className="toggle-row" style={{ marginTop: "16px" }}>
+              <label className="toggle-row">
                 <span>
                   <strong>Open for Public Admission</strong>
                   <small>
@@ -570,7 +529,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
                 />
               </label>
 
-              <label className="admin-field" style={{ marginTop: "14px" }}>
+              <label className="admin-field syllabus-field">
                 <span>Course Syllabus &amp; Key Modules</span>
                 <textarea
                   name="syllabus"
@@ -582,22 +541,25 @@ function AdminCohorts({ onNavigate, currentPath }) {
 
               <div className="generated-link">
                 <div>
-                  <span>PUBLIC ENROLMENT LINK</span>
+                  <span>Public enrolment link</span>
                   <strong>{publicEnrollLink}</strong>
                 </div>
-                <button type="button" onClick={handleCopyLink}>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={handleCopyLink}
+                >
                   {copied ? <MdCheck /> : <MdContentCopy />}
                   {copied ? "Copied!" : "Copy link"}
                 </button>
               </div>
 
-              <div style={{ display: "flex", gap: "10px", marginTop: "18px" }}>
+              <div className="builder-actions-row">
                 <button
-                  className={`save-button ${saving ? "is-saved" : ""}`}
+                  className={`save-button builder-save-btn ${saving ? "is-saved" : ""}`}
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  style={{ flex: 1 }}
                 >
                   {saving ? <MdCheck /> : <MdSave />}
                   {saving
@@ -608,12 +570,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
                 {form.id && (
                   <button
                     type="button"
-                    className="outline-button"
-                    style={{
-                      color: "#dc2626",
-                      borderColor: "#fca5a5",
-                      background: "#fff5f5",
-                    }}
+                    className="btn-danger-outline"
                     onClick={() => handleDeleteCohort(form.id, form.title)}
                     title="Delete this admission intake"
                   >
@@ -624,22 +581,18 @@ function AdminCohorts({ onNavigate, currentPath }) {
             </section>
 
             <section className="builder-card preview-card">
-              <span className="admin-kicker">APPLICANT PREVIEW</span>
+              <span className="admin-kicker">Applicant preview</span>
               <h2>What Applicants See</h2>
               <div className="preview-window">
-                <p>{form.title.toUpperCase()} / ADMISSIONS</p>
-                <h3>
-                  {form.track}
-                  <br />
-                  <em>Intensive.</em>
-                </h3>
-                <strong>
+                <p className="preview-kicker">{form.title} · Admissions</p>
+                <h3>{form.track} Intensive.</h3>
+                <strong className="preview-fee">
                   GH₵{form.early_bird_fee}{" "}
                   <small>
                     {isEarlyBirdEnded ? "standard tuition" : "early-bird"}
                   </small>
                 </strong>
-                <span>
+                <span className="preview-date">
                   Starts:{" "}
                   {form.registration_start
                     ? new Date(form.registration_start).toLocaleDateString(
@@ -649,10 +602,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
                     : "Upcoming"}
                 </span>
                 <span
-                  style={{
-                    fontSize: "11px",
-                    color: form.is_full ? "#dc2626" : "#475569",
-                  }}
+                  className={`preview-capacity ${form.is_full ? "is-full" : ""}`}
                 >
                   Capacity:{" "}
                   <strong>
@@ -664,6 +614,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
                     : ` (${Math.max(0, (form.max_capacity || 50) - (form.enrolled_count || 0))} remaining)`}
                 </span>
                 <button
+                  className="btn-primary-on-dark preview-cta-btn"
                   type="button"
                   onClick={() =>
                     onNavigate && onNavigate(`/enroll?track=${form.slug}`)
@@ -673,40 +624,17 @@ function AdminCohorts({ onNavigate, currentPath }) {
                 </button>
               </div>
 
-              <div
-                style={{
-                  background: "#f0fdf4",
-                  border: "1px solid #86efac",
-                  borderRadius: "8px",
-                  padding: "14px",
-                  marginTop: "16px",
-                  fontSize: "11px",
-                }}
-              >
-                <strong
-                  style={{
-                    color: "#15803d",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "6px",
-                  }}
-                >
+              <div className="preview-access-note">
+                <strong className="preview-access-title">
                   <SiWhatsapp /> Post-Payment Access
                 </strong>
-                <p style={{ color: "#166534", margin: "6px 0 0" }}>
+                <p>
                   Students who successfully pay GH₵{form.early_bird_fee} will
                   receive their access token and unlock:
-                  <br />
-                  <code
-                    style={{
-                      background: "#dcfce7",
-                      padding: "2px 6px",
-                      borderRadius: "4px",
-                    }}
-                  >
-                    {form.whatsapp_url || "Not configured"}
-                  </code>
                 </p>
+                <code className="preview-access-code">
+                  {form.whatsapp_url || "Not configured"}
+                </code>
               </div>
             </section>
           </div>
@@ -714,7 +642,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
           <section className="table-card">
             <div className="card-heading">
               <div>
-                <span>MANAGED COHORTS ({cohorts.length})</span>
+                <span>Managed cohorts ({cohorts.length})</span>
                 <h2>Active Intake Admissions</h2>
               </div>
             </div>
@@ -741,10 +669,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
                     return (
                       <tr
                         key={item.id || item.slug}
-                        style={{
-                          background: isSelected ? "#fffaf4" : undefined,
-                          cursor: "pointer",
-                        }}
+                        className={`cohort-row ${isSelected ? "is-selected" : ""}`}
                         onClick={() => handleSelectCohort(item)}
                       >
                         <td>
@@ -762,41 +687,15 @@ function AdminCohorts({ onNavigate, currentPath }) {
                           </small>
                         </td>
                         <td>
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "6px",
-                            }}
-                          >
+                          <div className="table-cap-row">
                             <strong>
                               {item.enrolled_count || 0} /{" "}
                               {item.max_capacity || 50}
                             </strong>
                             {item.is_full ? (
-                              <span
-                                style={{
-                                  fontSize: "10px",
-                                  padding: "2px 6px",
-                                  borderRadius: "4px",
-                                  background: "#fee2e2",
-                                  color: "#b91c1c",
-                                  fontWeight: "700",
-                                }}
-                              >
-                                Full
-                              </span>
+                              <span className="badge-danger">Full</span>
                             ) : (
-                              <span
-                                style={{
-                                  fontSize: "10px",
-                                  padding: "2px 6px",
-                                  borderRadius: "4px",
-                                  background: "#dcfce7",
-                                  color: "#15803d",
-                                  fontWeight: "600",
-                                }}
-                              >
+                              <span className="badge-success">
                                 {item.remaining_seats ??
                                   Math.max(
                                     0,
@@ -807,11 +706,10 @@ function AdminCohorts({ onNavigate, currentPath }) {
                               </span>
                             )}
                           </div>
-                          <div style={{ marginTop: "4px" }}>
+                          <div className="table-cap-actions">
                             <button
                               type="button"
-                              className="outline-button"
-                              style={{ fontSize: "10px", padding: "2px 6px" }}
+                              className="outline-button btn-compact"
                               onClick={(e) =>
                                 handleQuickIncreaseInTable(e, item, 5)
                               }
@@ -824,9 +722,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
                         <td>
                           <strong>GH₵{item.early_bird_fee}</strong>
                           <small
-                            style={{
-                              color: itemEarlyEnded ? "#16a34a" : "#d97706",
-                            }}
+                            className={`table-fee-note ${itemEarlyEnded ? "is-standard" : ""}`}
                           >
                             {itemEarlyEnded ? "Standard Rate" : "Early-Bird"}
                           </small>
@@ -841,53 +737,32 @@ function AdminCohorts({ onNavigate, currentPath }) {
                         </td>
                         <td>
                           {item.whatsapp_url ? (
-                            <span
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                color: "#16a34a",
-                                fontSize: "11px",
-                                fontWeight: "600",
-                              }}
-                            >
+                            <span className="table-wa-configured">
                               <SiWhatsapp /> Configured
                             </span>
                           ) : (
-                            <span
-                              style={{ color: "#9ca3af", fontSize: "11px" }}
-                            >
-                              Not set
-                            </span>
+                            <span className="table-wa-missing">Not set</span>
                           )}
                         </td>
                         <td>
-                          <div style={{ display: "flex", gap: "6px" }}>
+                          <div className="table-actions-cell">
                             <button
-                              className="outline-button"
+                              className="outline-button btn-compact"
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleSelectCohort(item);
                               }}
-                              style={{ padding: "4px 8px", fontSize: "11px" }}
                               title="Edit intake"
                             >
                               <MdEdit /> Edit
                             </button>
                             <button
-                              className="outline-button"
+                              className="btn-danger-outline btn-compact"
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleDeleteCohort(item.id, item.title);
-                              }}
-                              style={{
-                                padding: "4px 8px",
-                                fontSize: "11px",
-                                color: "#dc2626",
-                                borderColor: "#fca5a5",
-                                background: "#fff5f5",
                               }}
                               title="Delete admission cohort"
                             >
@@ -900,12 +775,9 @@ function AdminCohorts({ onNavigate, currentPath }) {
                   })}
                   {cohorts.length === 0 && !loading && (
                     <tr>
-                      <td
-                        colSpan={7}
-                        style={{ textAlign: "center", padding: "20px" }}
-                      >
-                        No cohorts configured yet. Click "New Cohort Intake"
-                        above.
+                      <td colSpan={7} className="admin-table-empty">
+                        No cohorts configured yet. Click &ldquo;New Cohort
+                        Intake&rdquo; above.
                       </td>
                     </tr>
                   )}

@@ -156,7 +156,7 @@ function SuccessPage({ onNavigate }) {
       <main className="flow-main">
         <a
           className="flow-back"
-          href="#"
+          href="/"
           onClick={(event) => {
             event.preventDefault();
             onNavigate("/");
@@ -169,21 +169,11 @@ function SuccessPage({ onNavigate }) {
             <div className="success-mark">
               <MdCheckCircle />
             </div>
-            <p className="flow-kicker">ADMISSION STATUS &amp; VERIFICATION</p>
+            <p className="kicker-label">Admission status &amp; verification</p>
             <h1 className="flow-title">
-              {verifyState.verified ? (
-                <>
-                  Welcome to
-                  <br />
-                  <em>the cohort.</em>
-                </>
-              ) : (
-                <>
-                  Tuition
-                  <br />
-                  <em>Verification.</em>
-                </>
-              )}
+              {verifyState.verified
+                ? "Welcome to the cohort."
+                : "Tuition verification."}
             </h1>
 
             <p className="flow-copy">
@@ -206,7 +196,7 @@ function SuccessPage({ onNavigate }) {
                 <span>Payment reference:</span>
                 <code>{referenceCode}</code>
                 <button
-                  className="copy-ref-button"
+                  className="btn-secondary btn-compact"
                   type="button"
                   onClick={handleCopyReference}
                   title="Copy reference number"
@@ -219,7 +209,7 @@ function SuccessPage({ onNavigate }) {
 
             {verifyState.verified && (
               <div className="verification-badge is-verified">
-                <MdVerified /> Verified on Paystack (GHS Paid)
+                <MdVerified /> Verified on Paystack (GHS paid)
               </div>
             )}
 
@@ -229,7 +219,7 @@ function SuccessPage({ onNavigate }) {
                 <div className="whatsapp-highlight-header">
                   <SiWhatsapp />
                   <strong>
-                    Important Next Step: Join your Cohort WhatsApp Group
+                    Important next step: Join your cohort WhatsApp group
                   </strong>
                 </div>
                 <p>
@@ -239,9 +229,9 @@ function SuccessPage({ onNavigate }) {
                   GitHub classroom invitations, syllabus modules, and daily
                   check-ins:
                 </p>
-                <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                <div className="whatsapp-actions-row">
                   <a
-                    className="solid-button whatsapp-cta-btn"
+                    className="btn-primary whatsapp-cta-btn"
                     href={verifyState.whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
@@ -249,16 +239,15 @@ function SuccessPage({ onNavigate }) {
                       toast.info("Opening cohort WhatsApp group invite...")
                     }
                   >
-                    <SiWhatsapp /> Join Cohort WhatsApp Group <MdArrowForward />
+                    <SiWhatsapp /> Join cohort WhatsApp group <MdArrowForward />
                   </a>
                   <button
-                    className="copy-ref-button"
+                    className="btn-secondary"
                     type="button"
                     onClick={handleCopyLink}
-                    style={{ padding: "10px 14px", alignSelf: "center" }}
                   >
                     {linkCopied ? <MdCheck /> : <MdContentCopy />}
-                    {linkCopied ? "Link Copied!" : "Copy Invite Link"}
+                    {linkCopied ? "Link copied!" : "Copy invite link"}
                   </button>
                 </div>
               </div>
@@ -266,112 +255,68 @@ function SuccessPage({ onNavigate }) {
 
             {/* LOCKED: If not paid or verification pending */}
             {!verifyState.verified && !verifyState.loading && (
-              <div
-                style={{
-                  background: "#fffbeb",
-                  border: "1.5px solid #fde68a",
-                  borderRadius: "10px",
-                  padding: "24px",
-                  margin: "24px 0",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    color: "#92400e",
-                    marginBottom: "10px",
-                  }}
-                >
-                  <MdLock style={{ fontSize: "22px" }} />
-                  <strong style={{ fontSize: "14px" }}>
-                    Cohort WhatsApp Link is Locked
-                  </strong>
+              <div className="locked-access-card">
+                <div className="locked-access-header">
+                  <MdLock />
+                  <strong>Cohort WhatsApp link is locked</strong>
                 </div>
-                <p
-                  style={{
-                    color: "#b45309",
-                    fontSize: "13px",
-                    lineHeight: "1.5",
-                    margin: "0 0 16px",
-                  }}
-                >
+                <p className="locked-access-copy">
                   This invite link is reserved strictly for students who have
                   paid tuition. If you just finished payment via Paystack or
                   Mobile Money, enter your transaction reference below to verify
                   and unlock your access immediately:
                 </p>
                 <form
+                  className="manual-verify-form"
                   onSubmit={handleManualVerify}
-                  style={{
-                    display: "flex",
-                    gap: "10px",
-                    flexWrap: "wrap",
-                  }}
                 >
                   <input
+                    className="manual-verify-input"
                     type="text"
                     value={manualRef}
                     onChange={(e) => setManualRef(e.target.value)}
                     placeholder="e.g. POI-1-XXXXXXXXXX"
-                    style={{
-                      flex: 1,
-                      minWidth: "220px",
-                      padding: "10px 14px",
-                      borderRadius: "6px",
-                      border: "1px solid #d1d5db",
-                      fontSize: "13px",
-                    }}
                   />
                   <button
-                    className="solid-button"
+                    className="btn-primary"
                     type="submit"
                     disabled={manualLoading}
-                    style={{ padding: "10px 18px", fontSize: "12px" }}
                   >
                     <MdRefresh />{" "}
-                    {manualLoading ? "Verifying..." : "Verify & Unlock"}
+                    {manualLoading ? "Verifying..." : "Verify & unlock"}
                   </button>
                 </form>
               </div>
             )}
 
             {verifyState.loading && (
-              <div
-                style={{
-                  padding: "24px",
-                  textAlign: "center",
-                  color: "#6b7280",
-                  fontSize: "13px",
-                }}
-              >
+              <div className="verify-loading-box">
                 Checking Paystack payment status...
               </div>
             )}
           </section>
 
           <aside className="instruction-card">
-            <h3>Onboarding Roadmap</h3>
+            <h3>Onboarding roadmap</h3>
             <ol className="steps">
               <li>
                 <b>01</b>
                 <span>
-                  <strong>Join the Cohort WhatsApp channel</strong> once tuition
+                  <strong>Join the cohort WhatsApp channel</strong> once tuition
                   is verified to introduce yourself to peers and mentors.
                 </span>
               </li>
               <li>
                 <b>02</b>
                 <span>
-                  <strong>Live Orientation:</strong> Monday, 16 March at 18:00
+                  <strong>Live orientation:</strong> Monday, 16 March at 18:00
                   GMT on Google Meet (link pinned in the WhatsApp group).
                 </span>
               </li>
               <li>
                 <b>03</b>
                 <span>
-                  <strong>Engineering Setup:</strong> Complete your local Git
+                  <strong>Engineering setup:</strong> Complete your local Git
                   and VS Code configuration before the first live build session.
                 </span>
               </li>

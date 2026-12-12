@@ -11,6 +11,7 @@ function EnrollPage({ onNavigate }) {
     "track",
   );
   const [cohorts, setCohorts] = useState([]);
+  const [cohortsLoaded, setCohortsLoaded] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState("");
   const [form, setForm] = useState({
     full_name: "",
@@ -22,6 +23,7 @@ function EnrollPage({ onNavigate }) {
     error: "",
   });
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0 });
+
   useEffect(() => {
     getPublicCohorts()
       .then((openCohorts) => {
@@ -33,8 +35,10 @@ function EnrollPage({ onNavigate }) {
       })
       .catch((error) =>
         setCheckoutState((current) => ({ ...current, error: error.message })),
-      );
+      )
+      .finally(() => setCohortsLoaded(true));
   }, [requestedTrack]);
+
   useEffect(() => {
     const updateCountdown = () => {
       const selected = cohorts.find((cohort) => cohort.slug === selectedSlug);
@@ -53,6 +57,7 @@ function EnrollPage({ onNavigate }) {
     const timer = window.setInterval(updateCountdown, 60000);
     return () => window.clearInterval(timer);
   }, [cohorts, selectedSlug]);
+
   const updateField = (event) =>
     setForm({ ...form, [event.target.name]: event.target.value });
 
@@ -125,6 +130,7 @@ function EnrollPage({ onNavigate }) {
       setCheckoutState({ loading: false, error: error.message });
     }
   };
+
   const details = cohorts.find((cohort) => cohort.slug === selectedSlug);
   const duration = details?.track.toLowerCase().includes("foundation")
     ? "6 weeks"
@@ -137,13 +143,14 @@ function EnrollPage({ onNavigate }) {
           year: "numeric",
         }).format(new Date(value))
       : "To be announced";
+
   return (
     <div className="flow-page">
       <PublicHeader onNavigate={onNavigate} />
       <main className="flow-main">
         <a
           className="flow-back"
-          href="#"
+          href="/"
           onClick={(event) => {
             event.preventDefault();
             onNavigate("/");
@@ -153,14 +160,10 @@ function EnrollPage({ onNavigate }) {
         </a>
         <div className="flow-grid">
           <section>
-            <p className="flow-kicker">
-              {details ? `${details.title} / ADMISSIONS` : "ADMISSIONS"}
+            <p className="kicker-label">
+              {details ? `${details.title} · Admissions` : "Admissions"}
             </p>
-            <h1 className="flow-title">
-              Reserve your
-              <br />
-              <em>seat.</em>
-            </h1>
+            <h1 className="flow-title">Reserve your seat.</h1>
             <p className="flow-copy">
               You are one payment away from joining a focused room of builders.
               Complete your details and we will send your onboarding pack
@@ -233,13 +236,9 @@ function EnrollPage({ onNavigate }) {
                               : "8-Week Intensive"}
                             {" · "}
                             {cohort.is_full ? (
-                              <span
-                                style={{ color: "#dc2626", fontWeight: "700" }}
-                              >
-                                Full
-                              </span>
+                              <span className="seat-status-full">Full</span>
                             ) : (
-                              <span style={{ color: "#16a34a" }}>
+                              <span className="seat-status-open">
                                 {cohort.remaining_seats ?? 50} seats left
                               </span>
                             )}
@@ -253,29 +252,19 @@ function EnrollPage({ onNavigate }) {
                   })}
                   {cohorts.length === 0 && (
                     <div className="loading-cohorts">
-                      <span>Loading available tracks...</span>
+                      <span>
+                        {cohortsLoaded
+                          ? "No open cohorts available at the moment."
+                          : "Loading available tracks..."}
+                      </span>
                     </div>
                   )}
                 </div>
               </div>
 
               {details?.is_full && (
-                <div
-                  style={{
-                    padding: "12px 16px",
-                    background: "#fef2f2",
-                    border: "1px solid #fecaca",
-                    borderRadius: "8px",
-                    color: "#b91c1c",
-                    fontSize: "13px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    marginBottom: "14px",
-                  }}
-                  role="alert"
-                >
-                  <MdErrorOutline style={{ fontSize: "20px", flexShrink: 0 }} />
+                <div className="capacity-alert" role="alert">
+                  <MdErrorOutline />
                   <span>
                     Admissions for <strong>{details.title}</strong> have reached
                     full capacity ({details.max_capacity} seats filled).
@@ -285,20 +274,15 @@ function EnrollPage({ onNavigate }) {
               )}
 
               <button
-                className="solid-button pay-button"
+                className="btn-primary pay-button"
                 type="submit"
                 disabled={checkoutState.loading || !details || details?.is_full}
-                style={
-                  details?.is_full
-                    ? { background: "#94a3b8", cursor: "not-allowed" }
-                    : undefined
-                }
               >
                 <MdLock />{" "}
                 {checkoutState.loading
                   ? "Starting secure checkout..."
                   : details?.is_full
-                    ? "Cohort Full — Admissions Closed"
+                    ? "Cohort full — admissions closed"
                     : "Pay via Paystack"}
               </button>
               {checkoutState.error && (
@@ -313,8 +297,9 @@ function EnrollPage({ onNavigate }) {
               </p>
             </form>
           </section>
+
           <aside className="summary-card">
-            <p>YOUR SELECTED TRACK</p>
+            <p className="kicker-label">Selected track</p>
             <h2>{details?.track || "Open cohort"}</h2>
             <div className="countdown">
               <span>
@@ -331,7 +316,7 @@ function EnrollPage({ onNavigate }) {
               <strong>
                 {details ? `GH₵${details.early_bird_fee}` : "Tuition"}
               </strong>
-              <span>early-bird</span>
+              <span>Early-bird</span>
             </div>
             <ul className="summary-list">
               <li>
@@ -358,4 +343,5 @@ function EnrollPage({ onNavigate }) {
     </div>
   );
 }
+
 export default EnrollPage;

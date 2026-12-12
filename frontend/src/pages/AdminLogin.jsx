@@ -4,6 +4,7 @@ import { adminLogin } from "../lib/api";
 import { toast } from "react-toastify";
 import PublicHeader from "../components/PublicHeader";
 import PublicFooter from "../components/PublicFooter";
+import "./PublicFlow.css";
 import "./AdminLogin.css";
 
 function AdminLogin({ onNavigate }) {
@@ -40,7 +41,7 @@ function AdminLogin({ onNavigate }) {
       <main className="flow-main login-container">
         <a
           className="flow-back"
-          href="#"
+          href="/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate("/");
@@ -54,7 +55,7 @@ function AdminLogin({ onNavigate }) {
             <div className="login-icon-badge">
               <MdLock />
             </div>
-            <p className="flow-kicker">STAFF ONLY · SECURE PORTAL</p>
+            <p className="kicker-label">Staff portal</p>
             <h1>Admin Console Login</h1>
             <p className="login-subtext">
               Manage cohort registration, track incoming payments, and view the
@@ -99,7 +100,7 @@ function AdminLogin({ onNavigate }) {
             )}
 
             <button
-              className="solid-button login-btn"
+              className="btn-primary login-btn"
               type="submit"
               disabled={status.loading}
             >

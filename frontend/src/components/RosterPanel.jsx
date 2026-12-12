@@ -95,7 +95,7 @@ function RosterPanel({
       return Array.from({ length: totalPages }, (_, i) => i + 1);
     }
     const pages = [];
-    const delta = 2; // siblings around current page
+    const delta = 2;
     const left = safePage - delta;
     const right = safePage + delta;
 
@@ -114,7 +114,6 @@ function RosterPanel({
 
   return (
     <section className="roster-panel">
-      {/* ── Toolbar: search, filters, rows-per-page ── */}
       <div className="panel-toolbar">
         <label className="search-box">
           <MdSearch />
@@ -173,17 +172,16 @@ function RosterPanel({
         </label>
       </div>
 
-      {/* ── Table ── */}
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Student</th>
-              <th>Email Address</th>
-              <th>WhatsApp Number</th>
+              <th>Email address</th>
+              <th>WhatsApp number</th>
               <th>Track</th>
-              <th>Amount Paid</th>
-              <th>Payment Clearance</th>
+              <th>Amount paid</th>
+              <th>Payment clearance</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -222,17 +220,17 @@ function RosterPanel({
                       {student.track}
                     </span>
                   </td>
-                  <td>
+                  <td className="amount-cell">
                     <strong>{student.amount}</strong>
                   </td>
                   <td>
                     {isPaid ? (
                       <span className="status status-verified">
-                        <MdCheckCircle /> Verified Settled
+                        <MdCheckCircle /> Verified settled
                       </span>
                     ) : (
                       <span className="status status-pending">
-                        <MdHourglassEmpty /> Pending Clearance
+                        <MdHourglassEmpty /> Pending clearance
                       </span>
                     )}
                   </td>
@@ -242,6 +240,7 @@ function RosterPanel({
                       className="delete-student-btn"
                       onClick={() => onDeleteStudent(student.id, student.name)}
                       title={`Delete admission record for ${student.name}`}
+                      aria-label={`Delete admission record for ${student.name}`}
                     >
                       <MdDelete />
                     </button>
@@ -261,9 +260,7 @@ function RosterPanel({
         )}
       </div>
 
-      {/* ── Footer: record summary · pagination · export ── */}
       <div className="panel-footer">
-        {/* Left — record count */}
         <div className="footer-summary">
           {students.length > 0 ? (
             <span>
@@ -281,13 +278,11 @@ function RosterPanel({
           )}
         </div>
 
-        {/* Centre — page navigation (only when more than 1 page) */}
         {totalPages > 1 && (
           <nav
             className="pagination-controls"
             aria-label="Student directory pagination"
           >
-            {/* Jump to first */}
             <button
               type="button"
               className="page-nav-btn"
@@ -299,7 +294,6 @@ function RosterPanel({
               <MdFirstPage />
             </button>
 
-            {/* Previous */}
             <button
               type="button"
               className="page-nav-btn"
@@ -311,7 +305,6 @@ function RosterPanel({
               <MdChevronLeft /> Prev
             </button>
 
-            {/* Page numbers with ellipsis */}
             {pageNumbers.map((num, idx) =>
               num === "..." ? (
                 <span key={`ellipsis-${idx}`} className="page-ellipsis">
@@ -331,7 +324,6 @@ function RosterPanel({
               ),
             )}
 
-            {/* Next */}
             <button
               type="button"
               className="page-nav-btn"
@@ -343,7 +335,6 @@ function RosterPanel({
               Next <MdChevronRight />
             </button>
 
-            {/* Jump to last */}
             <button
               type="button"
               className="page-nav-btn"
@@ -357,7 +348,6 @@ function RosterPanel({
           </nav>
         )}
 
-        {/* Right — CSV export */}
         <button
           type="button"
           className="roster-export-btn"

@@ -29,8 +29,18 @@ function App() {
   }, []);
   const navigate = (nextPath) => {
     window.history.pushState({}, "", nextPath);
-    setPath(nextPath.split("?")[0]);
-    window.scrollTo(0, 0);
+    const cleanPath = nextPath.split("?")[0].split("#")[0];
+    const hashIndex = nextPath.indexOf("#");
+    setPath(cleanPath || "/");
+    if (hashIndex !== -1) {
+      const hash = nextPath.slice(hashIndex);
+      window.setTimeout(() => {
+        const el = document.querySelector(hash);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      }, 80);
+    } else {
+      window.scrollTo(0, 0);
+    }
   };
 
   const isAdminRoute = ADMIN_PATHS.includes(path) || path.startsWith("/admin/");

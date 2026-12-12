@@ -17,7 +17,7 @@ function Topbar({ onMenu }) {
       </button>
       <div className="topbar-context">
         <strong>Poietik Academy · Admissions Portal</strong>
-        <span>Engineering Academy · Accra Campus</span>
+        <span>Ignitus Poietik · Accra, Ghana</span>
       </div>
       <div className="topbar-actions">
         <span className="verified">
