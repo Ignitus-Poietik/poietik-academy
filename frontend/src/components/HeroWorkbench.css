@@ -62,7 +62,7 @@
 }
 
 .studio-live-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.74rem;
   color: var(--ink-muted);
   white-space: nowrap;
@@ -179,7 +179,7 @@
   padding: 3px 9px;
   background: var(--surface-white);
   color: var(--ink-navy);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   cursor: pointer;
   transition:
@@ -195,7 +195,7 @@
 .studio-status-pill {
   padding: 3px 8px;
   border-radius: 4px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 500;
   white-space: nowrap;
@@ -253,7 +253,7 @@
 }
 
 .morph-tile-role {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.7rem;
   color: var(--ink-muted);
 }
@@ -363,7 +363,7 @@
 }
 
 .deploy-step-meta {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.74rem;
   color: var(--ink-muted);
   white-space: nowrap;
