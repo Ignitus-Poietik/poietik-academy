@@ -13,8 +13,10 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PublicHeader from "../components/PublicHeader";
 import PublicFooter from "../components/PublicFooter";
+import HeroSpiralStage from "../components/HeroSpiralStage";
 import HeroWorkbench from "../components/HeroWorkbench";
 import KineticHeading from "../components/KineticHeading";
+import MagneticButton from "../components/MagneticButton";
 import ScrollRail from "../components/ScrollRail";
 import { getPublicCohorts } from "../lib/api";
 import { registerLenis, scrollToTarget } from "../lib/smoothScroll";
@@ -154,10 +156,11 @@ function LandingPage({ onNavigate }) {
         .from(
           "[data-kinetic-heading='mount'] .kinetic-word",
           {
-            yPercent: 112,
+            yPercent: 115,
+            rotateX: -24,
             opacity: 0,
-            duration: 0.9,
-            stagger: 0.045,
+            duration: 0.95,
+            stagger: 0.05,
           },
           "-=0.4",
         )
@@ -166,17 +169,17 @@ function LandingPage({ onNavigate }) {
         .fromTo(
           ".hero-workbench-enter",
           {
-            y: 28,
+            y: 36,
+            scale: 0.95,
             opacity: 0,
-            clipPath: "inset(8% 0% 0% 0% round 12px)",
           },
           {
             y: 0,
+            scale: 1,
             opacity: 1,
-            clipPath: "inset(0% 0% 0% 0% round 12px)",
-            duration: 0.85,
+            duration: 0.9,
           },
-          "-=0.68",
+          "-=0.72",
         )
         .from(
           ".hero-facts-rule",
@@ -339,6 +342,55 @@ function LandingPage({ onNavigate }) {
           },
         });
 
+        gsap.to(".hero-spiral-stage", {
+          rotation: 36,
+          scale: 1.07,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#hero",
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.9,
+          },
+        });
+
+        const heroSection = document.getElementById("hero");
+        const spiralEl = document.querySelector(".hero-spiral-stage");
+        let removeHeroPointer = null;
+        if (
+          heroSection &&
+          spiralEl &&
+          window.matchMedia("(hover: hover) and (pointer: fine)").matches
+        ) {
+          const sxTo = gsap.quickTo(spiralEl, "x", {
+            duration: 0.65,
+            ease: "power3.out",
+          });
+          const syTo = gsap.quickTo(spiralEl, "y", {
+            duration: 0.65,
+            ease: "power3.out",
+          });
+          const onHeroMove = (event) => {
+            const rect = heroSection.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const nx = (event.clientX - rect.left) / rect.width - 0.5;
+            const ny = (event.clientY - rect.top) / rect.height - 0.5;
+            sxTo(-nx * 36);
+            syTo(-ny * 28);
+          };
+          const onHeroLeave = () => {
+            sxTo(0);
+            syTo(0);
+          };
+          heroSection.addEventListener("pointermove", onHeroMove);
+          heroSection.addEventListener("pointerleave", onHeroLeave);
+          removeHeroPointer = () => {
+            heroSection.removeEventListener("pointermove", onHeroMove);
+            heroSection.removeEventListener("pointerleave", onHeroLeave);
+            gsap.set(spiralEl, { clearProps: "x,y" });
+          };
+        }
+
         gsap.fromTo(
           ".track-navy",
           { scale: 0.975, y: 18 },
@@ -394,6 +446,7 @@ function LandingPage({ onNavigate }) {
           : null;
 
         return () => {
+          removeHeroPointer?.();
           if (typeof unsubscribeVelocity === "function") {
             unsubscribeVelocity();
           } else {
@@ -401,47 +454,6 @@ function LandingPage({ onNavigate }) {
           }
           window.clearTimeout(idleTimer);
           gsap.set(".kinetic-velocity-surface", { clearProps: "skewY" });
-        };
-      });
-
-      // 8. Fine-Pointer Magnetic CTAs
-      mm.add("(hover: hover) and (pointer: fine)", () => {
-        const cleanups = [];
-        gsap.utils.toArray("[data-magnetic]").forEach((btn) => {
-          const xTo = gsap.quickTo(btn, "x", {
-            duration: 0.35,
-            ease: "power3.out",
-          });
-          const yTo = gsap.quickTo(btn, "y", {
-            duration: 0.35,
-            ease: "power3.out",
-          });
-
-          const onMove = (event) => {
-            const rect = btn.getBoundingClientRect();
-            if (!rect.width || !rect.height) return;
-            const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
-            const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 12;
-            xTo(gsap.utils.clamp(-6, 6, dx));
-            yTo(gsap.utils.clamp(-6, 6, dy));
-          };
-
-          const onLeave = () => {
-            xTo(0);
-            yTo(0);
-          };
-
-          btn.addEventListener("pointermove", onMove);
-          btn.addEventListener("pointerleave", onLeave);
-          cleanups.push(() => {
-            btn.removeEventListener("pointermove", onMove);
-            btn.removeEventListener("pointerleave", onLeave);
-            gsap.set(btn, { clearProps: "x,y" });
-          });
-        });
-
-        return () => {
-          cleanups.forEach((cleanup) => cleanup());
         };
       });
     }, pageRef);
@@ -528,30 +540,32 @@ function LandingPage({ onNavigate }) {
                   applications.
                 </p>
                 <div className="hero-actions">
-                  <button
+                  <MagneticButton
                     className="btn-primary"
                     type="button"
-                    data-magnetic
                     onClick={() => onNavigate("/enroll")}
                   >
                     Apply for admission
-                  </button>
-                  <button
+                  </MagneticButton>
+                  <MagneticButton
                     className="btn-secondary"
                     type="button"
                     onClick={scrollToCurriculum}
                   >
                     Read the syllabus
-                  </button>
+                  </MagneticButton>
                 </div>
               </div>
 
-              <div className="hero-workbench-stage">
-                <div className="hero-workbench-enter">
-                  <HeroWorkbench
-                    activeCohort={activeCohort}
-                    onNavigate={onNavigate}
-                  />
+              <div className="hero-visual-stage">
+                <HeroSpiralStage />
+                <div className="hero-workbench-stage">
+                  <div className="hero-workbench-enter">
+                    <HeroWorkbench
+                      activeCohort={activeCohort}
+                      onNavigate={onNavigate}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -613,14 +627,13 @@ function LandingPage({ onNavigate }) {
                       <MdCheck /> Git workflow and your first production deploy
                     </li>
                   </ul>
-                  <button
+                  <MagneticButton
                     className="btn-primary track-cta"
                     type="button"
-                    data-magnetic
                     onClick={() => onNavigate("/enroll?track=foundations")}
                   >
                     Apply for Foundations
-                  </button>
+                  </MagneticButton>
                 </article>
 
                 <article className="track-panel track-navy">
@@ -644,14 +657,13 @@ function LandingPage({ onNavigate }) {
                       <MdCheck /> Cloud deployment, authentication, and payments
                     </li>
                   </ul>
-                  <button
+                  <MagneticButton
                     className="btn-primary-on-dark track-cta"
                     type="button"
-                    data-magnetic
                     onClick={() => onNavigate("/enroll?track=fullstack")}
                   >
                     Apply for Full-Stack
-                  </button>
+                  </MagneticButton>
                 </article>
               </div>
             </div>
@@ -794,22 +806,22 @@ function LandingPage({ onNavigate }) {
                     : "Reserve your place online via Paystack Mobile Money or card, with immediate onboarding confirmation."}
                 </p>
                 <div className="admissions-actions">
-                  <button
+                  <MagneticButton
                     className="btn-primary-on-dark"
                     type="button"
-                    data-magnetic
                     onClick={() => onNavigate("/enroll")}
                   >
                     Apply for admission
-                  </button>
-                  <a
+                  </MagneticButton>
+                  <MagneticButton
+                    as="a"
                     className="btn-secondary-on-dark"
                     href={WHATSAPP_INQUIRY_URL}
                     target="_blank"
                     rel="noreferrer"
                   >
                     Ask a question on WhatsApp
-                  </a>
+                  </MagneticButton>
                 </div>
               </div>
             </div>

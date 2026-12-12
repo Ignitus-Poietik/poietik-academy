@@ -1,0 +1,54 @@
+.magnetic-btn {
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.magnetic-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-ui);
+  background: radial-gradient(
+    140px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.2),
+    transparent 70%
+  );
+}
+
+.magnetic-btn.btn-secondary::before {
+  background: radial-gradient(
+    140px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 90, 0, 0.1),
+    transparent 70%
+  );
+}
+
+.magnetic-btn:hover:not(:disabled)::before {
+  opacity: 1;
+}
+
+.magnetic-btn-inner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magnetic-btn,
+  .magnetic-btn-inner {
+    will-change: auto;
+    transform: none !important;
+  }
+
+  .magnetic-btn::before {
+    display: none;
+  }
+}
