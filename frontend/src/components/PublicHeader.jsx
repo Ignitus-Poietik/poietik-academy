@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MdArrowForward, MdClose, MdMenu } from "react-icons/md";
+import { MdClose, MdMenu } from "react-icons/md";
 import logo from "../assets/b-logo.png";
 import "./PublicHeader.css";
 
@@ -16,11 +16,10 @@ function PublicHeader({ onNavigate }) {
     if (window.location.pathname !== "/") {
       onNavigate("/" + hash);
     } else {
+      window.history.replaceState({}, "", "/" + hash);
       const el = document.querySelector(hash);
       if (el) {
         el.scrollIntoView({ behavior: "smooth" });
-      } else {
-        window.location.hash = hash;
       }
     }
   };
@@ -52,10 +51,10 @@ function PublicHeader({ onNavigate }) {
             Curriculum
           </a>
           <a href="/#pedagogy" onClick={(e) => handleNavClick(e, "#pedagogy")}>
-            How we teach
+            Standards
           </a>
           <a href="/#cohorts" onClick={(e) => handleNavClick(e, "#cohorts")}>
-            Cohorts
+            Admissions
           </a>
           <a
             className="nav-parent-link"
@@ -74,7 +73,7 @@ function PublicHeader({ onNavigate }) {
               onNavigate("/enroll");
             }}
           >
-            Enroll now <MdArrowForward />
+            Enroll
           </button>
         </nav>
 
@@ -87,7 +86,7 @@ function PublicHeader({ onNavigate }) {
               onNavigate("/enroll");
             }}
           >
-            Enroll now <MdArrowForward />
+            Enroll
           </button>
           <button
             className="mobile-menu"

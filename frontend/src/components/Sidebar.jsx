@@ -102,7 +102,7 @@ function Sidebar({ open, onClose, onNavigate, currentPath = "" }) {
           </div>
 
           <div className="sidebar-campus-row">
-            <span>Public campus</span>
+            <span>Public site</span>
             <a href="/" onClick={(e) => handleNav(e, "/")}>
               View site
             </a>

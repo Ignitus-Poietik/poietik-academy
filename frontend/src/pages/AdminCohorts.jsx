@@ -21,7 +21,7 @@ import "./AdminPages.css";
 
 const defaultCohortForm = {
   id: null,
-  title: "Cohort 001 — Web Foundations",
+  title: "Cohort 001: Web Foundations",
   track: "Web Development Foundations",
   slug: "foundations",
   max_capacity: 50,
@@ -34,7 +34,7 @@ const defaultCohortForm = {
   registration_end: "2026-03-16",
   status: "active",
   syllabus:
-    "## Week 1 — The builder workflow\n- Git, GitHub, and project setup\n- Semantic HTML and accessible structure\n\n## Week 2 — Styling systems\n- CSS layout, responsive interfaces, and review",
+    "## Week 1: The builder workflow\n- Git, GitHub, and project setup\n- Semantic HTML and accessible structure\n\n## Week 2: Styling systems\n- CSS layout, responsive interfaces, and review",
   whatsapp_url: "https://chat.whatsapp.com/EQCSUbUfF555mJtbhk5uoT",
 };
 
@@ -124,7 +124,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
   const handleNewCohort = () => {
     setForm({
       id: null,
-      title: "Cohort 002 — Full-Stack Engineering",
+      title: "Cohort 002: Full-Stack Engineering",
       track: "Full-Stack Development",
       slug: "fullstack-002",
       max_capacity: 50,
@@ -352,7 +352,7 @@ function AdminCohorts({ onNavigate, currentPath }) {
                     name="title"
                     value={form.title}
                     onChange={handleChange}
-                    placeholder="e.g. Cohort 001 — Web Foundations"
+                    placeholder="e.g. Cohort 001: Web Foundations"
                     required
                   />
                 </label>

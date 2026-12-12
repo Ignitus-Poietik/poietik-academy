@@ -13,11 +13,10 @@ function PublicFooter({ onNavigate }) {
       if (onNavigate) onNavigate("/" + hash);
       else window.location.href = "/" + hash;
     } else {
+      window.history.replaceState({}, "", "/" + hash);
       const el = document.querySelector(hash);
       if (el) {
         el.scrollIntoView({ behavior: "smooth" });
-      } else {
-        window.location.hash = hash;
       }
     }
   };
@@ -38,8 +37,8 @@ function PublicFooter({ onNavigate }) {
               <strong>Poietik Academy</strong>
             </div>
             <p className="footer-tagline">
-              Ignite. Create. Solve. Practical technology education by Ignitus
-              Poietik in Ghana.
+              Ignite. Create. Solve. Live, online instructor-led technology
+              education by Ignitus Poietik.
             </p>
             <p className="footer-philosophy">
               Understand a problem. Create a solution. Make an impact.
@@ -70,7 +69,7 @@ function PublicFooter({ onNavigate }) {
                   href="/#pedagogy"
                   onClick={(e) => handleSectionLink(e, "#pedagogy")}
                 >
-                  How we teach
+                  Standards
                 </a>
               </li>
               <li>
@@ -126,7 +125,7 @@ function PublicFooter({ onNavigate }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Ignitus Poietik ↗
+                  Ignitus Poietik
                 </a>
               </li>
             </ul>
@@ -134,9 +133,7 @@ function PublicFooter({ onNavigate }) {
         </div>
 
         <div className="footer-bottom">
-          <span>
-            © 2026 Ignitus Poietik · A Ghana-based technology company
-          </span>
+          <span>© 2026 Ignitus Poietik. Technology company in Ghana.</span>
           <span>Accra, Ghana</span>
         </div>
       </div>

@@ -165,9 +165,9 @@ function EnrollPage({ onNavigate }) {
             </p>
             <h1 className="flow-title">Reserve your seat.</h1>
             <p className="flow-copy">
-              You are one payment away from joining a focused room of builders.
-              Complete your details and we will send your onboarding pack
-              immediately.
+              You are one payment away from joining a live, online cohort led
+              by practicing software professionals. Complete your details to
+              secure your seat and unlock onboarding immediately.
             </p>
             <form className="form-card" onSubmit={submitEnrollment}>
               <div className="field">
@@ -282,7 +282,7 @@ function EnrollPage({ onNavigate }) {
                 {checkoutState.loading
                   ? "Starting secure checkout..."
                   : details?.is_full
-                    ? "Cohort full — admissions closed"
+                    ? "Cohort full (admissions closed)"
                     : "Pay via Paystack"}
               </button>
               {checkoutState.error && (
@@ -319,6 +319,10 @@ function EnrollPage({ onNavigate }) {
               <span>Early-bird</span>
             </div>
             <ul className="summary-list">
+              <li>
+                <span>Format</span>
+                Live online · Instructor-led
+              </li>
               <li>
                 <span>Duration</span>
                 {duration}

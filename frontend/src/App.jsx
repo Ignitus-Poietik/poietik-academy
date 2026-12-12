@@ -29,15 +29,16 @@ function App() {
   }, []);
   const navigate = (nextPath) => {
     window.history.pushState({}, "", nextPath);
-    const cleanPath = nextPath.split("?")[0].split("#")[0];
+    const cleanPath = nextPath.split("?")[0].split("#")[0] || "/";
     const hashIndex = nextPath.indexOf("#");
-    setPath(cleanPath || "/");
+    const wasRoot = path === "/";
+    setPath(cleanPath);
     if (hashIndex !== -1) {
       const hash = nextPath.slice(hashIndex);
-      window.setTimeout(() => {
+      if (wasRoot && cleanPath === "/") {
         const el = document.querySelector(hash);
         if (el) el.scrollIntoView({ behavior: "smooth" });
-      }, 80);
+      }
     } else {
       window.scrollTo(0, 0);
     }
@@ -93,16 +94,16 @@ function App() {
         <AdminGuard onNavigate={navigate}>{adminScreen}</AdminGuard>
       )}
 
-      {/* Public pages — full page slide-fade */}
+      {/* Public pages — opacity fade only (transforms break position: sticky) */}
       {!isAdminRoute && !isAdminLogin && (
         <AnimatePresence mode="wait">
           <motion.div
             key={path}
             className="route-screen"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
             {publicScreen}
           </motion.div>

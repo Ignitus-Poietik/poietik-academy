@@ -303,7 +303,7 @@ function SuccessPage({ onNavigate }) {
                 <b>01</b>
                 <span>
                   <strong>Join the cohort WhatsApp channel</strong> once tuition
-                  is verified to introduce yourself to peers and mentors.
+                  is verified to introduce yourself to peers and instructors.
                 </span>
               </li>
               <li>

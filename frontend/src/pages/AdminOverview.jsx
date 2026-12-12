@@ -175,7 +175,7 @@ function AdminOverview({ onNavigate, currentPath }) {
                   <div className="intake-row">
                     <div>
                       <strong className="intake-title">
-                        Cohort 001 — Web Foundations &amp; Full-Stack
+                        Cohort 001: Web Foundations &amp; Full-Stack
                       </strong>
                       <div className="intake-meta">
                         <span>2 Active Tracks</span>

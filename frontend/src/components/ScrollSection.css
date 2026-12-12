@@ -1,0 +1,11 @@
+.scroll-section-frame {
+  width: 100%;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-section-frame {
+    opacity: 1 !important;
+    will-change: auto;
+  }
+}
