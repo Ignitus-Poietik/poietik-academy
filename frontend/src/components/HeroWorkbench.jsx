@@ -1,29 +1,20 @@
-import { useEffect, useRef, useState } from "react";
-import { MdChevronLeft, MdChevronRight } from "react-icons/md";
-import { motion, useReducedMotion } from "framer-motion";
-import { gsap } from "gsap";
-import MagneticButton from "./MagneticButton";
+import { useEffect, useState } from "react";
+import { MdCheck } from "react-icons/md";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import "./HeroWorkbench.css";
 
 const TABS = [
-  { id: "intake", label: "Next intake" },
-  { id: "review", label: "Code review" },
-  { id: "schedule", label: "Schedule" },
+  { id: "layout", label: "Layout.css" },
+  { id: "admissions", label: "Admissions.jsx" },
+  { id: "deploy", label: "Deploy.log" },
 ];
 
-const SCHEDULE_ROWS = [
-  { weeks: "Weeks 1–2", focus: "Semantic HTML & CSS Grid systems" },
-  { weeks: "Weeks 3–4", focus: "JavaScript state & REST APIs" },
-  { weeks: "Weeks 5–6", focus: "Git branches, PR reviews & deployment" },
-  { weeks: "Weeks 7–8", focus: "Django, Postgres & production launch" },
+const DEPLOY_STEPS = [
+  { label: "ESLint checks passed", meta: "0 errors" },
+  { label: "Production bundle built", meta: "0.78s" },
+  { label: "PostgreSQL schema synced", meta: "Neon" },
+  { label: "Live at poietik-academy.vercel.app", meta: "200 OK" },
 ];
-
-const SPRING_TRANSITION = {
-  type: "spring",
-  stiffness: 260,
-  damping: 26,
-  mass: 0.9,
-};
 
 function formatDate(value) {
   if (!value) return "Announced on open";
@@ -34,10 +25,88 @@ function formatDate(value) {
   }).format(new Date(value));
 }
 
+function LayoutMorphPreview({ shouldReduceMotion }) {
+  const [isGrid, setIsGrid] = useState(Boolean(shouldReduceMotion));
+
+  useEffect(() => {
+    if (shouldReduceMotion) return undefined;
+    const timer = window.setTimeout(() => setIsGrid(true), 700);
+    return () => window.clearTimeout(timer);
+  }, [shouldReduceMotion]);
+
+  const blocks = [
+    { name: "Header", role: "Shell" },
+    { name: "Metrics", role: "Data" },
+    { name: "Checkout", role: "Paystack" },
+  ];
+
+  return (
+    <div className="studio-preview">
+      <div className="studio-preview-bar">
+        <span className="studio-preview-label">Rendered output</span>
+        <button
+          type="button"
+          className="studio-toggle-btn"
+          onClick={() => setIsGrid((prev) => !prev)}
+        >
+          {isGrid ? "3-col grid" : "Stacked"}
+        </button>
+      </div>
+
+      <div className={`morph-canvas ${isGrid ? "is-grid" : "is-stack"}`}>
+        {blocks.map((block, idx) => (
+          <motion.div
+            key={block.name}
+            layout={!shouldReduceMotion}
+            transition={{ type: "spring", stiffness: 280, damping: 28 }}
+            className={`morph-tile ${idx === 2 ? "is-accent" : ""}`}
+          >
+            <span className="morph-tile-role">{block.role}</span>
+            <strong>{block.name}</strong>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DeployPreview({ shouldReduceMotion }) {
+  return (
+    <div className="studio-preview">
+      <div className="studio-preview-bar">
+        <span className="studio-preview-label">Production pipeline</span>
+        <span className="studio-status-pill is-ok">200 OK</span>
+      </div>
+
+      <ul className="deploy-step-list">
+        {DEPLOY_STEPS.map((step, idx) => (
+          <motion.li
+            key={step.label}
+            className="deploy-step-row"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.28,
+              delay: shouldReduceMotion ? 0 : 0.22 + idx * 0.2,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
+            <span className="deploy-step-name">
+              <MdCheck aria-hidden="true" />
+              {step.label}
+            </span>
+            <span className="deploy-step-meta">{step.meta}</span>
+          </motion.li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function HeroWorkbench({ activeCohort, onNavigate }) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeTab, setActiveTab] = useState("layout");
+  const [autoCycle, setAutoCycle] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
-  const stageRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
   const maxCap = activeCohort?.max_capacity || 50;
@@ -45,6 +114,9 @@ function HeroWorkbench({ activeCohort, onNavigate }) {
   const filledCount = Math.max(0, maxCap - remaining);
   const filledPercent = Math.min(100, Math.round((filledCount / maxCap) * 100));
 
+  const cohortTitle = activeCohort?.title || "Cohort 001";
+  const cohortTrack = activeCohort?.track || "Web Development Foundations";
+  const feeDisplay = activeCohort ? `GH₵${activeCohort.early_bird_fee}` : "Confirmed on open";
   const statusText = !activeCohort
     ? "Upcoming intake"
     : activeCohort.is_full
@@ -58,343 +130,181 @@ function HeroWorkbench({ activeCohort, onNavigate }) {
       : "is-open";
 
   useEffect(() => {
-    if (shouldReduceMotion || isPaused) return undefined;
+    if (shouldReduceMotion || !autoCycle || isPaused) return undefined;
     const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % 3);
-    }, 5200);
+      setActiveTab((prev) => {
+        const idx = TABS.findIndex((t) => t.id === prev);
+        return TABS[(idx + 1) % TABS.length].id;
+      });
+    }, 6000);
     return () => window.clearInterval(timer);
-  }, [shouldReduceMotion, isPaused]);
+  }, [shouldReduceMotion, autoCycle, isPaused]);
 
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el || shouldReduceMotion) return undefined;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      return undefined;
-    }
-
-    const rotateX = gsap.quickTo(el, "rotateX", {
-      duration: 0.42,
-      ease: "power3.out",
-    });
-    const rotateY = gsap.quickTo(el, "rotateY", {
-      duration: 0.42,
-      ease: "power3.out",
-    });
-
-    const handleMove = (event) => {
-      const rect = el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = (event.clientX - rect.left) / rect.width - 0.5;
-      const ny = (event.clientY - rect.top) / rect.height - 0.5;
-      rotateY(nx * 16);
-      rotateX(-ny * 12);
-      el.style.setProperty("--spot-x", `${((nx + 0.5) * 100).toFixed(1)}%`);
-      el.style.setProperty("--spot-y", `${((ny + 0.5) * 100).toFixed(1)}%`);
-      el.dataset.hover = "true";
-    };
-
-    const handleLeave = () => {
-      rotateX(0);
-      rotateY(0);
-      el.dataset.hover = "false";
-    };
-
-    el.addEventListener("pointermove", handleMove);
-    el.addEventListener("pointerleave", handleLeave);
-
-    return () => {
-      el.removeEventListener("pointermove", handleMove);
-      el.removeEventListener("pointerleave", handleLeave);
-      gsap.set(el, { clearProps: "rotateX,rotateY" });
-    };
-  }, [shouldReduceMotion]);
-
-  const handleNext = () => setActiveIndex((prev) => (prev + 1) % 3);
-  const handlePrev = () => setActiveIndex((prev) => (prev + 2) % 3);
-
-  const handleDragEnd = (_event, info) => {
-    if (info.offset.x < -60 || info.velocity.x < -340) {
-      handleNext();
-    } else if (info.offset.x > 60 || info.velocity.x > 340) {
-      handlePrev();
-    }
+  const handleTabClick = (tabId) => {
+    setAutoCycle(false);
+    setActiveTab(tabId);
   };
 
-  const getSlotPose = (slot) => {
-    if (slot === 0) {
-      return {
-        x: 0,
-        y: 0,
-        scale: 1,
-        rotateZ: 0,
-        rotateY: 0,
-        opacity: 1,
-        zIndex: 3,
-      };
-    }
-    if (slot === 1) {
-      return {
-        x: 15,
-        y: 16,
-        scale: 0.945,
-        rotateZ: 2,
-        rotateY: -3,
-        opacity: 0.94,
-        zIndex: 2,
-      };
-    }
-    return {
-      x: 28,
-      y: 30,
-      scale: 0.89,
-      rotateZ: 4,
-      rotateY: -6,
-      opacity: 0.78,
-      zIndex: 1,
-    };
+  const codeByTab = {
+    layout: [
+      { key: ".grid-shell {", type: "rule" },
+      { key: "  display: grid;", type: "prop" },
+      { key: "  grid-template-columns: repeat(3, minmax(0, 1fr));", type: "accent" },
+      { key: "  gap: 12px;", type: "prop" },
+      { key: "}", type: "rule" },
+    ],
+    admissions: [
+      { key: "<CohortCard", type: "rule" },
+      { key: `  cohort="${cohortTitle}"`, type: "prop" },
+      { key: '  format="Online · Instructor-led"', type: "accent" },
+      { key: `  tuition="${feeDisplay}"`, type: "prop" },
+      { key: "/>", type: "rule" },
+    ],
+    deploy: [
+      { key: "$ npm run lint", type: "prop" },
+      { key: "$ vite build", type: "prop" },
+      { key: "$ python manage.py migrate", type: "prop" },
+      { key: "$ vercel deploy --prod", type: "accent" },
+    ],
   };
 
-  const cards = [
-    {
-      id: "intake",
-      themeClass: "deck-card-light",
-      headerLabel: "Live online · Intake",
-      renderBody: () => (
-        <div className="workbench-panel">
-          <div className="workbench-intake-top">
-            <div>
-              <h2 className="workbench-title">
-                {activeCohort?.title || "Cohort 001"}
-              </h2>
-              <p className="workbench-subtitle">
-                {activeCohort?.track || "Web Development Foundations"}
-              </p>
-            </div>
-            <span className={`workbench-status ${statusClass}`}>
-              {statusText}
-            </span>
-          </div>
-
-          <dl className="workbench-specs">
-            <div className="workbench-spec-row">
-              <dt>Format</dt>
-              <dd>Online · Instructor-led</dd>
-            </div>
-            <div className="workbench-spec-row">
-              <dt>Tuition</dt>
-              <dd>
-                {activeCohort
-                  ? `GH₵${activeCohort.early_bird_fee}`
-                  : "Confirmed at intake open"}
-              </dd>
-            </div>
-            <div className="workbench-spec-row">
-              <dt>Start date</dt>
-              <dd>{formatDate(activeCohort?.registration_start)}</dd>
-            </div>
-            <div className="workbench-spec-row">
-              <dt>Seat availability</dt>
-              <dd>
-                {activeCohort
-                  ? `${remaining} of ${maxCap} available`
-                  : "Small online cohort"}
-              </dd>
-            </div>
-          </dl>
-
-          {activeCohort && (
-            <div className="workbench-capacity-bar">
-              <progress
-                className="workbench-progress"
-                max={100}
-                value={filledPercent}
-                aria-label="Cohort seat fill percentage"
-              />
-            </div>
-          )}
-
-          <div className="workbench-footer">
-            <MagneticButton
-              type="button"
-              className="btn-primary workbench-cta"
-              onClick={(event) => {
-                event.stopPropagation();
-                onNavigate("/enroll");
-              }}
-            >
-              Reserve a seat
-            </MagneticButton>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "review",
-      themeClass: "deck-card-navy",
-      headerLabel: "PR #14 · Live review",
-      renderBody: () => (
-        <div className="workbench-panel">
-          <div className="review-meta-row">
-            <span className="review-pr-id">PR #14</span>
-            <span className="review-pr-title">Responsive checkout layout</span>
-            <span className="review-file">PublicFlow.css</span>
-          </div>
-
-          <div className="review-diff" aria-label="CSS layout review diff">
-            <div className="diff-line diff-removed">
-              <span>-</span>
-              <code>grid-template-columns: 420px 360px;</code>
-            </div>
-            <div className="diff-line diff-added">
-              <span>+</span>
-              <code>
-                grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-              </code>
-            </div>
-            <div className="diff-line diff-added">
-              <span>+</span>
-              <code>gap: clamp(24px, 4vw, 56px);</code>
-            </div>
-          </div>
-
-          <div className="review-comment">
-            <strong>Instructor review · Ignitus Poietik</strong>
-            <p>
-              Avoid fixed pixel tracks here. Using <code>minmax(0, ...)</code>{" "}
-              prevents horizontal overflow at 960px and keeps the summary card
-              aligned to the grid.
-            </p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "schedule",
-      themeClass: "deck-card-paper",
-      headerLabel: "Weekly build cadence",
-      renderBody: () => (
-        <div className="workbench-panel">
-          <div className="schedule-header-note">
-            Weekly live online sessions led by practicing professionals
-          </div>
-          <div className="schedule-list">
-            {SCHEDULE_ROWS.map((item) => (
-              <div className="schedule-row" key={item.weeks}>
-                <span className="schedule-weeks">{item.weeks}</span>
-                <span className="schedule-focus">{item.focus}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-  ];
+  const lines = codeByTab[activeTab];
 
   return (
     <div
-      className="hero-deck-shell"
-      aria-label="Interactive academy workbench deck"
+      className="hero-studio"
+      aria-label="Live code and interface preview"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
       onBlurCapture={() => setIsPaused(false)}
     >
-      <div className="deck-controls">
-        <div
-          className="workbench-tabs"
-          role="tablist"
-          aria-label="Preview views"
-        >
-          {TABS.map((tab, idx) => {
-            const isSelected = activeIndex === idx;
+      <div className="studio-bar">
+        <div className="studio-tabs" role="tablist" aria-label="Studio files">
+          {TABS.map((tab) => {
+            const isSelected = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                className={`workbench-tab ${isSelected ? "is-active" : ""}`}
-                onClick={() => setActiveIndex(idx)}
+                className={`studio-tab ${isSelected ? "is-active" : ""}`}
+                onClick={() => handleTabClick(tab.id)}
               >
+                <span>{tab.label}</span>
                 {isSelected && (
                   <motion.span
-                    layoutId={
-                      shouldReduceMotion ? undefined : "workbench-tab-pill"
-                    }
-                    className="workbench-tab-indicator"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    layoutId={shouldReduceMotion ? undefined : "studio-tab-line"}
+                    className="studio-tab-line"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
-                <span className="workbench-tab-label">{tab.label}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="deck-nav-arrows">
-          <button
-            type="button"
-            className="deck-arrow-btn"
-            aria-label="Previous card"
-            onClick={handlePrev}
-          >
-            <MdChevronLeft />
-          </button>
-          <button
-            type="button"
-            className="deck-arrow-btn"
-            aria-label="Next card"
-            onClick={handleNext}
-          >
-            <MdChevronRight />
-          </button>
-        </div>
-
-        {!shouldReduceMotion && (
-          <div
-            className={`deck-cycle-bar ${isPaused ? "is-paused" : ""}`}
-            aria-hidden="true"
-          >
-            <span key={activeIndex} className="deck-cycle-fill" />
-          </div>
-        )}
+        <span className="studio-live-label">Live preview</span>
       </div>
 
-      <div ref={stageRef} className="deck-stage" data-hover="false">
-        <div className="deck-stack">
-          {cards.map((card, idx) => {
-            const slot = (idx - activeIndex + 3) % 3;
-            const isFront = slot === 0;
-            const pose = getSlotPose(slot);
+      <div className="studio-body">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            role="tabpanel"
+            className="studio-panel"
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="studio-code" aria-label="Source snippet">
+              {lines.map((line, idx) => (
+                <motion.div
+                  key={line.key}
+                  className={`studio-code-line is-${line.type}`}
+                  initial={shouldReduceMotion ? false : { opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: 0.22,
+                    delay: shouldReduceMotion ? 0 : idx * 0.11,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <span className="studio-line-num">0{idx + 1}</span>
+                  <code>
+                    {line.key}
+                    {idx === lines.length - 1 && !shouldReduceMotion && (
+                      <span className="studio-caret" aria-hidden="true" />
+                    )}
+                  </code>
+                </motion.div>
+              ))}
+            </div>
 
-            return (
-              <motion.article
-                key={card.id}
-                role="tabpanel"
-                aria-hidden={!isFront}
-                className={`deck-card ${card.themeClass} ${isFront ? "is-front" : "is-back"}`}
-                initial={false}
-                animate={pose}
-                transition={
-                  shouldReduceMotion ? { duration: 0 } : SPRING_TRANSITION
-                }
-                drag={isFront && !shouldReduceMotion ? "x" : false}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.28}
-                onDragEnd={isFront ? handleDragEnd : undefined}
-                onClick={() => {
-                  if (!isFront) setActiveIndex(idx);
-                }}
-              >
-                <div className="deck-card-top">
-                  <span className="deck-card-kicker">{card.headerLabel}</span>
-                  <span className="deck-card-index">0{idx + 1} / 03</span>
+            {activeTab === "layout" && (
+              <LayoutMorphPreview shouldReduceMotion={shouldReduceMotion} />
+            )}
+
+            {activeTab === "admissions" && (
+              <div className="studio-preview">
+                <div className="studio-preview-bar">
+                  <span className="studio-preview-label">{cohortTrack}</span>
+                  <span className={`studio-status-pill ${statusClass}`}>
+                    {statusText}
+                  </span>
                 </div>
-                <div className="workbench-body">{card.renderBody()}</div>
-              </motion.article>
-            );
-          })}
-        </div>
+
+                <dl className="studio-intake-specs">
+                  <div className="studio-spec-row">
+                    <dt>Format</dt>
+                    <dd>Online · Instructor-led</dd>
+                  </div>
+                  <div className="studio-spec-row">
+                    <dt>Tuition</dt>
+                    <dd>{feeDisplay}</dd>
+                  </div>
+                  <div className="studio-spec-row">
+                    <dt>Start date</dt>
+                    <dd>{formatDate(activeCohort?.registration_start)}</dd>
+                  </div>
+                  <div className="studio-spec-row">
+                    <dt>Seats</dt>
+                    <dd>
+                      {activeCohort
+                        ? `${remaining} of ${maxCap} left`
+                        : "Small online cohort"}
+                    </dd>
+                  </div>
+                </dl>
+
+                {activeCohort && (
+                  <div className="studio-capacity-bar">
+                    <progress
+                      className="studio-progress"
+                      max={100}
+                      value={filledPercent}
+                      aria-label="Cohort seat fill percentage"
+                    />
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="btn-primary studio-cta"
+                  onClick={() => onNavigate("/enroll")}
+                >
+                  Reserve a seat
+                </button>
+              </div>
+            )}
+
+            {activeTab === "deploy" && (
+              <DeployPreview shouldReduceMotion={shouldReduceMotion} />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

@@ -86,7 +86,7 @@
   background: var(--flame-tip);
 }
 
-@media (max-width: 1320px) {
+@media (max-width: 1520px) {
   .scroll-rail {
     display: none;
   }

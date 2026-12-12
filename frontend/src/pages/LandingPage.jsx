@@ -13,7 +13,6 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import PublicHeader from "../components/PublicHeader";
 import PublicFooter from "../components/PublicFooter";
-import HeroSpiralStage from "../components/HeroSpiralStage";
 import HeroWorkbench from "../components/HeroWorkbench";
 import KineticHeading from "../components/KineticHeading";
 import MagneticButton from "../components/MagneticButton";
@@ -30,6 +29,12 @@ const RAIL_SECTIONS = [
   { id: "curriculum", code: "03", label: "Syllabus" },
   { id: "pedagogy", code: "04", label: "Standards" },
   { id: "cohorts", code: "05", label: "Intake" },
+];
+
+const HERO_PHRASES = [
+  "production software",
+  "resilient interfaces",
+  "full-stack systems",
 ];
 
 const WHATSAPP_INQUIRY_URL =
@@ -97,8 +102,17 @@ function LandingPage({ onNavigate }) {
   const [activeCohort, setActiveCohort] = useState(null);
   const [expandedModule, setExpandedModule] = useState(0);
   const [activeSection, setActiveSection] = useState("hero");
+  const [phraseIndex, setPhraseIndex] = useState(0);
   const pageRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (shouldReduceMotion) return undefined;
+    const timer = window.setInterval(() => {
+      setPhraseIndex((prev) => (prev + 1) % HERO_PHRASES.length);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, [shouldReduceMotion]);
 
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -150,46 +164,26 @@ function LandingPage({ onNavigate }) {
       const mm = gsap.matchMedia();
 
       // 1. Hero Mount Choreography
-      const heroTl = gsap.timeline({ defaults: { ease: "power4.out" } });
+      const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
       heroTl
-        .from(".hero-provenance", { y: 14, opacity: 0, duration: 0.6 })
+        .from(".hero-provenance", { y: 12, opacity: 0, duration: 0.5 })
+        .from(".hero-headline", { y: 16, opacity: 0, duration: 0.6 }, "-=0.35")
+        .from(".hero-lead", { y: 16, opacity: 0, duration: 0.55 }, "-=0.4")
+        .from(".hero-actions", { y: 14, opacity: 0, duration: 0.5 }, "-=0.38")
         .from(
-          "[data-kinetic-heading='mount'] .kinetic-word",
-          {
-            yPercent: 115,
-            rotateX: -24,
-            opacity: 0,
-            duration: 0.95,
-            stagger: 0.05,
-          },
-          "-=0.4",
-        )
-        .from(".hero-lead", { y: 18, opacity: 0, duration: 0.68 }, "-=0.55")
-        .from(".hero-actions", { y: 14, opacity: 0, duration: 0.58 }, "-=0.48")
-        .fromTo(
           ".hero-workbench-enter",
-          {
-            y: 36,
-            scale: 0.95,
-            opacity: 0,
-          },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.9,
-          },
-          "-=0.72",
+          { y: 20, opacity: 0, duration: 0.65 },
+          "-=0.48",
         )
         .from(
           ".hero-facts-rule",
-          { scaleX: 0, transformOrigin: "left center", duration: 0.75 },
-          "-=0.52",
+          { scaleX: 0, transformOrigin: "left center", duration: 0.65 },
+          "-=0.42",
         )
         .from(
           ".hero-fact",
-          { y: 18, opacity: 0, duration: 0.55, stagger: 0.08 },
-          "-=0.55",
+          { y: 14, opacity: 0, duration: 0.45, stagger: 0.08 },
+          "-=0.42",
         );
 
       // 2. Section Kinetic Headings
@@ -320,7 +314,7 @@ function LandingPage({ onNavigate }) {
       // 7. Desktop-Only Scrubs & Scroll Velocity Physics
       mm.add("(min-width: 961px)", () => {
         gsap.to(".hero-copy", {
-          y: -34,
+          y: -24,
           ease: "none",
           scrollTrigger: {
             trigger: "#hero",
@@ -331,8 +325,7 @@ function LandingPage({ onNavigate }) {
         });
 
         gsap.to(".hero-workbench-stage", {
-          y: -64,
-          scale: 0.98,
+          y: -44,
           ease: "none",
           scrollTrigger: {
             trigger: "#hero",
@@ -341,55 +334,6 @@ function LandingPage({ onNavigate }) {
             scrub: 0.8,
           },
         });
-
-        gsap.to(".hero-spiral-stage", {
-          rotation: 36,
-          scale: 1.07,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#hero",
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.9,
-          },
-        });
-
-        const heroSection = document.getElementById("hero");
-        const spiralEl = document.querySelector(".hero-spiral-stage");
-        let removeHeroPointer = null;
-        if (
-          heroSection &&
-          spiralEl &&
-          window.matchMedia("(hover: hover) and (pointer: fine)").matches
-        ) {
-          const sxTo = gsap.quickTo(spiralEl, "x", {
-            duration: 0.65,
-            ease: "power3.out",
-          });
-          const syTo = gsap.quickTo(spiralEl, "y", {
-            duration: 0.65,
-            ease: "power3.out",
-          });
-          const onHeroMove = (event) => {
-            const rect = heroSection.getBoundingClientRect();
-            if (!rect.width || !rect.height) return;
-            const nx = (event.clientX - rect.left) / rect.width - 0.5;
-            const ny = (event.clientY - rect.top) / rect.height - 0.5;
-            sxTo(-nx * 36);
-            syTo(-ny * 28);
-          };
-          const onHeroLeave = () => {
-            sxTo(0);
-            syTo(0);
-          };
-          heroSection.addEventListener("pointermove", onHeroMove);
-          heroSection.addEventListener("pointerleave", onHeroLeave);
-          removeHeroPointer = () => {
-            heroSection.removeEventListener("pointermove", onHeroMove);
-            heroSection.removeEventListener("pointerleave", onHeroLeave);
-            gsap.set(spiralEl, { clearProps: "x,y" });
-          };
-        }
 
         gsap.fromTo(
           ".track-navy",
@@ -446,7 +390,6 @@ function LandingPage({ onNavigate }) {
           : null;
 
         return () => {
-          removeHeroPointer?.();
           if (typeof unsubscribeVelocity === "function") {
             unsubscribeVelocity();
           } else {
@@ -525,14 +468,35 @@ function LandingPage({ onNavigate }) {
                   <span className="provenance-mark" aria-hidden="true" />
                   Poietik Academy · Live online, instructor-led
                 </p>
-                <KineticHeading
-                  as="h1"
-                  className="display-xl"
-                  trigger="mount"
-                >
-                  Learn to build interfaces and software that hold up in
-                  production.
-                </KineticHeading>
+                <h1 className="display-xl hero-headline">
+                  <span className="hero-headline-line">Learn to build</span>
+                  <span className="hero-slot-mask" aria-live="polite">
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.span
+                        key={HERO_PHRASES[phraseIndex]}
+                        className="hero-slot-phrase"
+                        initial={
+                          shouldReduceMotion ? false : { y: "100%", opacity: 0 }
+                        }
+                        animate={{ y: "0%", opacity: 1 }}
+                        exit={
+                          shouldReduceMotion
+                            ? undefined
+                            : { y: "-100%", opacity: 0 }
+                        }
+                        transition={{
+                          duration: 0.45,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      >
+                        {HERO_PHRASES[phraseIndex]}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
+                  <span className="hero-headline-line">
+                    with practicing engineers.
+                  </span>
+                </h1>
                 <p className="lead-copy hero-lead">
                   Live, online software engineering cohorts led by practicing
                   professionals at Ignitus Poietik. Write real code, defend your
@@ -558,7 +522,6 @@ function LandingPage({ onNavigate }) {
               </div>
 
               <div className="hero-visual-stage">
-                <HeroSpiralStage />
                 <div className="hero-workbench-stage">
                   <div className="hero-workbench-enter">
                     <HeroWorkbench

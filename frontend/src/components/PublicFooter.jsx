@@ -3,7 +3,8 @@ import { scrollToTarget } from "../lib/smoothScroll";
 import "./PublicFooter.css";
 
 const PARENT_SITE_URL =
-  import.meta.env.VITE_PARENT_SITE_URL || "https://ignituspoietik.com";
+  import.meta.env.VITE_PARENT_SITE_URL ||
+  "https://ignitus-poietik.vercel.app/";
 const WHATSAPP_DIRECT_CHAT_URL =
   "https://wa.me/233548136155?text=Hello%20Ignitus%20Poietik%2C%20I%20have%20an%20inquiry%20about%20the%20academy.";
 

@@ -5,7 +5,8 @@ import { scrollToTarget } from "../lib/smoothScroll";
 import "./PublicHeader.css";
 
 const PARENT_SITE_URL =
-  import.meta.env.VITE_PARENT_SITE_URL || "https://ignituspoietik.com";
+  import.meta.env.VITE_PARENT_SITE_URL ||
+  "https://ignitus-poietik.vercel.app/";
 
 function PublicHeader({ onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);

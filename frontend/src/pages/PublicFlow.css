@@ -353,6 +353,12 @@
   font-size: 1.75rem;
 }
 
+.success-mark.is-locked {
+  background: var(--surface-paper);
+  border-color: var(--line-light-strong);
+  color: var(--ink-navy);
+}
+
 .reference-box {
   display: inline-flex;
   align-items: center;

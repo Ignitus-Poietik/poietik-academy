@@ -47,10 +47,10 @@ function MagneticButton({
       const nx = (event.clientX - rect.left) / rect.width - 0.5;
       const ny = (event.clientY - rect.top) / rect.height - 0.5;
 
-      outerX(gsap.utils.clamp(-14, 14, nx * 28));
-      outerY(gsap.utils.clamp(-10, 10, ny * 20));
-      innerX(gsap.utils.clamp(-6, 6, nx * 12));
-      innerY(gsap.utils.clamp(-4, 4, ny * 8));
+      outerX(gsap.utils.clamp(-6, 6, nx * 12));
+      outerY(gsap.utils.clamp(-4, 4, ny * 8));
+      innerX(gsap.utils.clamp(-2.5, 2.5, nx * 5));
+      innerY(gsap.utils.clamp(-2, 2, ny * 4));
 
       outer.style.setProperty("--mx", `${((nx + 0.5) * 100).toFixed(1)}%`);
       outer.style.setProperty("--my", `${((ny + 0.5) * 100).toFixed(1)}%`);
@@ -60,15 +60,15 @@ function MagneticButton({
       gsap.to(outer, {
         x: 0,
         y: 0,
-        duration: 0.65,
-        ease: "elastic.out(1, 0.55)",
+        duration: 0.35,
+        ease: "power3.out",
         overwrite: "auto",
       });
       gsap.to(inner, {
         x: 0,
         y: 0,
-        duration: 0.65,
-        ease: "elastic.out(1, 0.55)",
+        duration: 0.35,
+        ease: "power3.out",
         overwrite: "auto",
       });
     };

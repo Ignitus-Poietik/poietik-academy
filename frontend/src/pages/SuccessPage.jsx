@@ -166,8 +166,16 @@ function SuccessPage({ onNavigate }) {
         </a>
         <div className="flow-grid">
           <section>
-            <div className="success-mark">
-              <MdCheckCircle />
+            <div
+              className={`success-mark ${verifyState.verified ? "" : "is-locked"}`}
+            >
+              {verifyState.verified ? (
+                <MdCheckCircle />
+              ) : verifyState.loading ? (
+                <MdRefresh />
+              ) : (
+                <MdLock />
+              )}
             </div>
             <p className="kicker-label">Admission status &amp; verification</p>
             <h1 className="flow-title">
@@ -271,6 +279,10 @@ function SuccessPage({ onNavigate }) {
                   onSubmit={handleManualVerify}
                 >
                   <input
+                    id="manual-payment-ref"
+                    name="payment_reference"
+                    aria-label="Paystack payment reference"
+                    autoComplete="off"
                     className="manual-verify-input"
                     type="text"
                     value={manualRef}
