@@ -77,16 +77,6 @@
   color: var(--ink-navy);
 }
 
-.footer-col a.footer-admin-link {
-  color: var(--ink-muted);
-  opacity: 0.82;
-}
-
-.footer-col a.footer-admin-link:hover {
-  opacity: 1;
-  color: var(--ink-navy);
-}
-
 .footer-col a.footer-parent-link {
   color: var(--flame-core);
   font-weight: 600;

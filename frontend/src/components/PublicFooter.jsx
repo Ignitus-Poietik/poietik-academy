@@ -79,15 +79,6 @@ function PublicFooter({ onNavigate }) {
                   Enroll
                 </a>
               </li>
-              <li>
-                <a
-                  className="footer-admin-link"
-                  href="/admin/login"
-                  onClick={(e) => handleRouteLink(e, "/admin/login")}
-                >
-                  Admin Portal
-                </a>
-              </li>
             </ul>
           </div>
 
